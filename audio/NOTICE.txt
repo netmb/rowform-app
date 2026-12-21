@@ -1,0 +1,10 @@
+RowForm · Deutsche Sprachhinweise
+Synthetische Sprachausgabe mit Kartoffel-TinyVoca-v0.1 von Sebastian Bodza
+https://huggingface.co/SebastianBodza/Kartoffel-TinyVoca-v0.1
+Modelllizenz CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
+
+Erzeugt mit der JavaScript-Portierung Tiny Kartoffel
+https://hades32sbot.github.io/tiny-kartoffel/
+Für RowForm wurden eigene Hinweistexte vertont, die Aussprache von „Schienbein“
+angepasst und drei Stimmen als PCM-WAV vorab erzeugt. Die Modellgewichte
+sind unverändert und werden nicht mit RowForm ausgeliefert.

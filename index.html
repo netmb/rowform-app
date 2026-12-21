@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e1012">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RowForm">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png">
+<title>RowForm · Technikanalyse</title>
+<link rel="stylesheet" href="style.css"><link rel="icon" href="mark.svg">
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><img src="mark.svg" alt="">RowForm</div>
+<button id="appMenu" class="plain" aria-haspopup="dialog" aria-label="App installieren und Offline-Status prüfen">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10H3v11h18V10h-2M12 15V3m-5 5 5-5 5 5"/></svg><span id="appLabel">App installieren</span><span id="appState"></span></button>
+<button id="connect"><i data-i="bluetooth"></i><span>PM5 verbinden</span></button>
+<button id="help" class="plain" aria-label="Aufnahmehilfe" title="Aufnahmehilfe"><i data-i="help"></i></button>
+</div></header>
+<main class="wrap">
+<div class="bar title"><h1>Technikanalyse</h1>
+<input type="file" id="file" accept="video/*" hidden>
+<button id="coachDemo" class="plain">Coach testen</button><button id="upload"><i data-i="upload"></i><span id="uploadLabel">Video öffnen</span></button>
+<button id="camera" class="primary"><i data-i="camera"></i>Live-Kamera</button></div>
+<section id="resume" class="panel" hidden>
+ <div><h2 id="resumeTitle"></h2><p id="resumeInfo"></p></div>
+ <input type="file" id="originalFile" accept="video/*" hidden>
+ <button id="reopen" class="primary">Video verbinden</button><button id="dismiss" class="plain">Zur Demo</button>
+</section>
+<div id="message" hidden role="status"></div>
+<button id="retry" hidden>Erneut analysieren</button>
+<section id="report" class="panel" aria-labelledby="reportTitle" hidden>
+<div class="bar"><h2 id="reportTitle">Videoanalyse</h2><span id="reportCount"></span><button class="plain downloadMenu" aria-haspopup="dialog"><i data-i="download"></i>Downloads</button><button class="plain" id="reportToggle" aria-expanded="true" aria-controls="reportBody">Ausblenden</button></div>
+<div id="reportBody">
+<div class="reportGrid">
+<div><h3>Wiederkehrende Fehler</h3><div id="faults"></div></div>
+<div><h3>Das läuft gut</h3><div id="strengths"></div></div>
+</div>
+<div id="slideReport"></div>
+<h3 id="rhythmTitle">Vorrollen</h3><div id="rhythmReport" class="reportGrid"></div>
+<details id="more"><summary>Alle Ergebnisse</summary><div id="breakdown"></div></details>
+</div>
+</section>
+<div class="layout">
+<section class="panel visual">
+<div id="stage">
+<canvas id="screen" width="1672" height="940" aria-label="Seitliche Ansicht mit Gelenkpunkten"></canvas>
+<video id="video" playsinline muted preload="auto" hidden></video>
+<div class="floatbar bar"><span id="source">KI-Fehlerbeispiel</span><button id="points" aria-pressed="true" title="Gelenklinien ein- und ausblenden"><i data-i="pose"></i>Gelenke<span class="toggle"></span></button></div>
+<span id="strokeBadge" hidden></span>
+<div id="controls" class="bar">
+<button class="plain" id="prev" aria-label="Zurück"><i data-i="prev"></i></button>
+<button class="plain" id="play" aria-label="Abspielen"></button>
+<button class="plain" id="next" aria-label="Weiter"><i data-i="next"></i></button>
+<div id="rail"><div id="bands" aria-hidden="true"></div>
+<input id="time" autocomplete="off" type="range" min="0" max="3" step="1" value="0" aria-label="Position"></div>
+<span id="clock"></span>
+<button id="speed" class="plain">1×</button>
+<button class="plain" id="expand" aria-label="Ansicht vergrößern"><i data-i="expand"></i></button>
+</div>
+<div id="busy" hidden><div id="progress"></div><progress max="1"></progress><div class="bar"><button id="saveEarly" class="primary" hidden><i data-i="download"></i>Aufnahme sichern</button><button id="cancel">Abbrechen</button></div></div>
+</div>
+<div id="windows" hidden>
+ <div class="bar"><span id="coverage"></span><button class="plain" id="nextSample">Nächste Stichprobe</button></div>
+ <div class="bar"><span id="interval"></span><button id="detail" aria-describedby="interval">30 s analysieren</button></div>
+</div>
+<div id="phases"></div>
+<div id="review" class="bar" hidden><button class="plain" id="demo">Zur Demo</button><button id="correct" class="plain">Punkte korrigieren</button><select id="stroke" aria-label="Schlag wählen"></select><button class="plain downloadMenu" aria-haspopup="dialog"><i data-i="download"></i>Downloads</button></div>
+</section>
+<section class="panel check">
+<div class="bar"><h2>Technik-Check</h2><button class="plain info" id="explain" aria-label="Winkel und Richtwerte erklären"><i data-i="info"></i></button></div>
+<div id="tip"></div><div id="rows"></div>
+</section>
+</div>
+<section class="panel performance">
+<div class="bar"><i data-i="wave"></i><h2>Kraftkurve</h2><span id="pmSource" class="tag">Demodaten</span><button class="plain info" id="pmHelp" aria-label="Kraftkurve erklären"><i data-i="info"></i></button></div>
+<div class="lower"><div class="chart"><div id="graph"></div><div id="insight"></div></div><div id="stats"></div></div>
+</section>
+<footer class="bar"><i data-i="shield"></i>Videos werden lokal im Browser verarbeitet.<button class="plain" id="guide">Aufnahmehilfe</button></footer>
+</main>
+<dialog id="install" aria-labelledby="installTitle">
+<div class="bar"><img src="icons/apple-touch-icon.png" width="50" height="50" alt=""><h2 id="installTitle">RowForm installieren</h2><button class="plain" id="installClose" aria-label="Schließen"><i data-i="close"></i></button></div>
+<p id="installHelp"></p>
+<button class="primary" id="nativeInstall" hidden>App installieren</button>
+<section class="offlineCard">
+<strong id="offlineState" role="status">Offline-Status wird geprüft …</strong>
+<p id="offlineDetail"></p>
+<button id="retryOffline" hidden>Erneut versuchen</button>
+</section>
+<p class="offlineNote">Videos bleiben auf deinem Gerät. Sichere Aufnahmen und Ergebnisse vor dem Schließen über „Downloads“.</p>
+</dialog>
+<dialog id="downloads" aria-labelledby="downloadTitle">
+<div class="bar"><h2 id="downloadTitle">Downloads</h2><button class="plain" id="downloadClose" aria-label="Schließen"><i data-i="close"></i></button></div>
+<div id="formats">
+<button id="reportFile"><i data-i="download"></i><span>Analysebericht <small>Fehler, Stärken und Zeitmarken je Schlag · HTML</small></span></button>
+<button id="export"><i data-i="download"></i><span>Messwerte <small>Gelenkwinkel, Rhythmus und verfügbare PM5-Daten · CSV</small></span></button>
+<button id="save"><i data-i="download"></i><span>Originalvideo <small>Unveränderte Aufnahme</small></span></button>
+<button id="makeMovie"><i data-i="pose"></i><span>Video mit Overlay erstellen <small>Gelenke, Winkel und Hinweise oben links · ohne Ton</small></span></button>
+<button id="sampleMovie" hidden><i data-i="pose"></i><span>Nur analysierte Abschnitte <small id="sampleSize"></small></span></button>
+</div>
+<p id="movieInfo"></p>
+<div id="encoding" hidden>
+<div id="moviePreview"><canvas id="movieCanvas" width="1280" height="720"></canvas></div>
+<progress id="movieProgress" max="1" value="0" aria-label="Videoexport"></progress>
+<button id="movieCancel">Abbrechen</button>
+</div>
+<div id="movieStatus" role="status"></div>
+<a id="movieLink" hidden><i data-i="download"></i>Video mit Overlay herunterladen</a>
+</dialog>
+<dialog id="modal"><div class="bar"><h2 id="modalTitle"></h2><button class="plain" id="close" aria-label="Schließen"><i data-i="close"></i></button></div><div id="content"></div></dialog>
+<dialog id="rec" aria-labelledby="liveTitle">
+<div class="bar coachBar"><h2 id="liveTitle">Live-Coach</h2>
+<select id="speaker" aria-label="Stimme" title="Tiny Kartoffel · Stimme wählen"><option value="f01">Klar · F01</option><option value="s07">Studio · S07</option><option value="m10">Tief · M10</option></select>
+<select id="voice" aria-label="Sprachhinweise" title="Sprachhinweise"><option value="2">Ton · bei Wiederholung</option><option value="1">Ton · bei jedem Fehler</option><option value="0">Ton aus</option></select>
+<button id="soundTest" title="Sprachhinweis testen">Probehören</button>
+<button id="focus" aria-pressed="false">Fokus</button>
+<button class="plain" id="large" title="Größe wechseln" aria-label="Größe wechseln" aria-pressed="false"><i data-i="expand"></i></button><button class="plain" id="recClose" aria-label="Kamera schließen"><i data-i="close"></i></button></div>
+<div id="soundError" role="status" hidden></div>
+<section id="feedback" aria-live="polite" aria-atomic="true">
+<div id="lastStroke"></div><div class="cueLine"><div id="sketch" hidden></div><div id="callout"></div></div><div id="action"></div>
+<div id="liveRhythm" hidden></div><div id="zones"><div></div><div></div><div></div><div></div></div>
+</section>
+<div id="setup">
+<div class="bar devices"><select id="device" aria-label="Kamera auswählen"><option value="">Standardkamera</option></select><button id="refresh" title="Kameras neu suchen">Neu suchen</button></div>
+<div class="preview"><video id="live" autoplay muted playsinline></video><canvas id="monitor" width="1672" height="940" hidden></canvas></div>
+<div id="angles"><div>Oberkörper<b>–</b></div><div>Schienbein<b>–</b></div><div>Armwinkel<b>–</b></div><div>Kniewinkel<b>–</b></div></div>
+</div><div class="bar monitorButtons"><div><div id="tracking"></div><div id="recText"></div></div><button hidden id="demoNext" class="primary">Nächstes Beispiel</button><button id="record" class="primary">Aufnahme starten</button></div>
+</dialog>
+<dialog id="legEdit" aria-labelledby="editTitle">
+<div class="bar"><h2 id="editTitle">Punkte korrigieren</h2><button class="plain" id="editClose" aria-label="Abbrechen"><i data-i="close"></i></button></div>
+<p>Wähle einen Punkt und tippe im Bild auf die Gelenkmitte. Du kannst die Punkte auch ziehen. Die Änderung gilt nur für dieses Einzelbild.</p>
+<div class="bar" id="jointPicker"><button>Ohr</button><button>Schulter</button><button>Ellenbogen</button><button>Handgelenk</button><button>Hüfte</button><button id="pickKnee" aria-pressed="true">Knie</button><button id="pickAnkle" aria-pressed="false">Knöchel</button><span id="editTime"></span></div>
+<canvas id="editCanvas" width="1672" height="940" aria-label="Körperpunkte platzieren"></canvas>
+<div id="editSummary" role="status"></div>
+<div class="bar"><button id="original">Automatik</button><button id="accept" class="primary">Übernehmen</button></div>
+</dialog>
+<script type="module" src="app.js"></script>
+<script type="module" src="pwa.js"></script>
+</body></html>

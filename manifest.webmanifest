@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "RowForm",
+  "short_name": "RowForm",
+  "description": "Technikanalyse und Live-Coaching für Indoor Rowing. Video und Gelenkerkennung bleiben auf deinem Gerät.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e1012",
+  "theme_color": "#0e1012",
+  "icons": [
+    {"src": "icons/rowform-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/rowform-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/rowform-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
