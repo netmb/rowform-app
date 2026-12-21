@@ -5,8 +5,7 @@ Modelllizenz CC BY 4.0 · https://creativecommons.org/licenses/by/4.0/
 
 Erzeugt mit der JavaScript-Portierung Tiny Kartoffel
 https://hades32sbot.github.io/tiny-kartoffel/
-Für RowForm wurden eigene Hinweistexte vertont, die Aussprache von „Schienbein“
-angepasst und drei Stimmen als PCM-WAV vorab erzeugt. Die Modellgewichte
+Die deutschen Kommandos wurden in drei Stimmen vorab als PCM-WAV erzeugt. Die Modellgewichte
 sind unverändert und werden nicht mit RowForm ausgeliefert.
 
 RowForm · English coaching cues

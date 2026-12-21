@@ -5,7 +5,7 @@ import {plan,around,missing,ticks,indexFrames,atTime} from './windows.js'
 import {useDecoder,openDecoder,scanGuard,scanWarning,StalledScan} from './video.js'
 import {recoveryCues,ratioText,speedText} from './recovery.js'
 import {hiddenArm,hiddenLeg} from './timing.js'
-import {videoReport} from './review.js'
+import {videoReport,instruction} from './review.js'
 import {snapshot,region,severity} from './highlight.js'
 import {tracker,stabilize} from './tracking.js'
 import {editPoints} from './edit.js'
@@ -30,26 +30,26 @@ function popup(title,html){
 $('close').onclick=()=>modal.close()
 $('help').onclick=$('guide').onclick=()=>popup(tr('Aufnahmehilfe'),`
 <p><strong>${tr("1 · Kamera aufstellen")}</strong><br>${tr("Seitlich im rechten Winkel zum RowErg, ungefähr auf Hüfthöhe und waagerecht. Filme im Querformat. Kopf, Hände und Füße müssen den ganzen Schlag über sichtbar bleiben.")}</p>
-<p><strong>${tr("2 · Aufnehmen")}</strong><br>${tr("Wähle „Live-Kamera“ oder öffne ein vorhandenes Video. Im Live-Coach kannst du die Kamera auswählen und dich auch ohne Aufnahme kontrollieren. Nach dem ersten erkannten Zug erscheint automatisch die Fokusansicht. Mit „Kamerabild“ kommst du zurück. Filme bei gutem Licht mehrere vollständige Schläge. Für die Kraftkurve zuerst einen kompatiblen PM5 verbinden.")}</p>
-<p><strong>${tr("Sprachhinweise")}</strong><br>${tr("Der Coach zeigt nach dem Endzug einen Hinweis. Das Vorrollen gehört zum vorherigen Durchzug und wird mit der nächsten Auslage vollständig messbar. Bei mehreren Fehlern wechseln sich Hinweise zu Haltung und Rhythmus ab. Standardmäßig hörst du ihn beim zweiten gleichen Fehler in Folge, danach frühestens nach acht Sekunden. Du kannst jeden auffälligen Zug ansagen lassen oder den Ton abschalten. „Probehören“ spielt den sichtbaren Hinweis auch bei ausgeschaltetem Ton ab. Die Live-Auswertung lässt bei den Winkeln etwas Spielraum für Messrauschen. „Im Zielbereich“ bezieht sich nur auf die erkannten Merkmale.")}</p>
+<p><strong>${tr("2 · Aufnehmen")}</strong><br>${tr("Wähle „Live-Kamera“ oder öffne ein vorhandenes Video. Im Live-Coach kannst du die Kamera auswählen und dich auch ohne Aufnahme kontrollieren. Nach dem ersten erkannten Schlag erscheint automatisch die Fokusansicht. Mit „Kamerabild“ kommst du zurück. Filme bei gutem Licht mehrere vollständige Schläge. Für die Kraftkurve zuerst einen kompatiblen PM5 verbinden.")}</p>
+<p><strong>${tr("Sprachhinweise")}</strong><br>${tr("Der Coach gibt nach dem Endzug ein kurzes Kommando. Das Vorrollen gehört zum vorherigen Durchzug und wird mit der nächsten Auslage vollständig messbar. Bei mehreren Fehlern wechseln sich Hinweise zu Haltung und Rhythmus ab. Standardmäßig hörst du ihn beim zweiten gleichen Fehler in Folge, danach frühestens nach acht Sekunden. Du kannst jeden auffälligen Schlag ansagen lassen oder den Ton abschalten. „Probehören“ spielt den sichtbaren Hinweis auch bei ausgeschaltetem Ton ab. Die Live-Auswertung lässt bei den Winkeln etwas Spielraum für Messrauschen. „Im Zielbereich“ bezieht sich nur auf die erkannten Merkmale.")}</p>
 <p><strong>${tr("Stimmen")}</strong><br>${tr("Die deutschen Ansagen wurden mit")} <a href="https://hades32sbot.github.io/tiny-kartoffel/" target="_blank" rel="noopener">Tiny Kartoffel</a> ${tr("vorab erzeugt. Modell Kartoffel-TinyVoca-v0.1 von Sebastian Bodza,")} <a href="audio/NOTICE.txt" target="_blank" rel="noopener">${tr("CC BY 4.0 und Details")}</a>. ${tr('Englische Ansagen mit')} <a href="https://huggingface.co/hexgrad/Kokoro-82M" target="_blank" rel="noopener">Kokoro-82M</a> (Heart, Emma, Michael).</p>
 <p><strong>${tr("EXR auf dem Apple TV")}</strong><br>${tr("Lass den PM5 mit EXR verbunden und nutze RowForm für das Kamerabild. Auf einem kompatiblen Mac kannst du das seitlich aufgestellte iPhone als")} <a href="https://support.apple.com/de-de/102546" target="_blank" rel="noopener">${tr("Integrationskamera")}</a> ${tr("wählen. Deaktiviere den Folgemodus, damit deine Perspektive gleich bleibt. Die Kraftkurve erfordert eine eigene PM5-Verbindung.")}</p>
 <p><strong>${tr("Lange Videos")}</strong><br>${tr("Bis zwei Minuten prüft RowForm das ganze Video. Bei längeren Aufnahmen analysiert es automatisch 3 bis 12 gleichmäßig verteilte Stichproben von je 15 Sekunden. Die grünen Stellen auf der Zeitleiste sind analysiert. Bewege den Regler und wähle „30 s analysieren“, um rund um die aktuelle Stelle weitere Schläge zu prüfen. Übersicht und CSV enthalten nur geprüfte Abschnitte. Das Video bleibt auf deinem Gerät.")}</p>
-<p><strong>${tr("3 · Schläge vergleichen")}</strong><br>${tr("Die Videoanalyse oben zeigt wiederkehrende Fehler und Stärken. Wähle eine Zeile, um bei jedem Klick zum nächsten Beispiel zu springen. Unter „Alle Ergebnisse“ findest du auch einzelne Abweichungen. Bei vorauseilender Hüfte oder früher Rumpföffnung springt „Durchzug“ zur auffälligen Stelle. Nutze die Einzelschritte oder Zeitlupe, um den Ablauf zu prüfen. Der Tab merkt sich die Messwerte des zuletzt geöffneten Videos, soweit der Browser es erlaubt. Nach dem Neuladen bleiben die Ergebnisse verfügbar. Ziehe die Originaldatei auf den Hinweis oder wähle „Video verbinden“, um an derselben Stelle weiterzumachen. „Zur Demo“ löscht die Sicherung.")}</p>
+<p><strong>${tr("3 · Schläge vergleichen")}</strong><br>${tr("Die Videoanalyse oben zeigt wiederkehrende Fehler und Stärken. Wähle eine Zeile, um bei jedem Klick zum nächsten Beispiel zu springen. Unter „Alle Ergebnisse“ findest du auch einzelne Abweichungen. Bei voreilendem Sitz oder zu frühem Oberkörpereinsatz springt „Durchzug“ zur auffälligen Stelle. Nutze die Einzelschritte oder Zeitlupe, um den Ablauf zu prüfen. Der Tab merkt sich die Messwerte des zuletzt geöffneten Videos, soweit der Browser es erlaubt. Nach dem Neuladen bleiben die Ergebnisse verfügbar. Ziehe die Originaldatei auf den Hinweis oder wähle „Video verbinden“, um an derselben Stelle weiterzumachen. „Zur Demo“ löscht die Sicherung.")}</p>
 <p><strong>4 · Downloads</strong><br>${tr("Sichere Kameraaufnahmen vor dem Verlassen der Seite. Unter „Downloads“ findest du das Original, die Messwerte als CSV und einen druckbaren HTML-Bericht. Für ein Video mit eingeblendeten Hinweisen starte die Erstellung und lass den Tab geöffnet. Speichere die fertige Kopie mit „Video mit Overlay herunterladen“.")}</p>
 <p>${tr("Die Videoanalyse läuft lokal im Browser.")} <a href="lib/LICENSE-Mediabunny.txt" target="_blank" rel="noopener">Mediabunny 1.66.8 · MPL 2.0</a> · <a href="https://registry.npmjs.org/mediabunny/-/mediabunny-1.66.8.tgz" target="_blank" rel="noopener">${tr("Quellcode")}</a></p>
 <p>${tr("Die vier KI-Bilder zeigen mögliche Fehler. Die Punkte stammen aus der automatischen Einzelbilderkennung mit MediaPipe. Zu diesen Bildern gehören keine echten Kraftmessungen.")}</p>
 <p><a target="_blank" rel="noopener" href="https://www.concept2.com/training/rowing-technique">${tr("Technikvideo von Concept2")}</a></p>`)
 $('explain').onclick=()=>popup(tr('Winkel und Richtwerte'),`
-<p>${tr("Am Körper zeigen gelbe Linien eine leichte, rote eine deutliche Abweichung. Grün bedeutet, dass gerade keine Abweichung markiert ist. Die Linien reagieren auf die erkannte Phase. Der türkise Pfeil zeigt die Korrekturrichtung, die gestrichelte türkise Linie eine mögliche Haltung im Zielbereich. Die farbige Skizze im Fokus zeigt den auffälligen Moment des letzten Zugs.")}</p>
-<p>${tr("Grau gestrichelte Beine sind unsicher. Du kannst im eigenen Video mit „Punkte korrigieren“ alle sieben Körperpunkte für das aktuelle Bild verschieben. „Automatik“ stellt den ursprünglichen Wert wieder her. Im Durchzug prüft die App, ob sich der Rumpf bei noch stark gebeugten Beinen früh öffnet. Bei unsicherem Knöchel nutzt sie eine deutliche Rücklage und ein klar erkennbares, hoch stehendes Knie. Ein Haken zeigt den groben Richtbereich der App, ein Ausrufezeichen eine Abweichung. Ein Strich steht für einen Messwert ohne Bewertung. Die Grenzen sind Faustregeln der App. Je nach Körperbau können andere Winkel passen.")}</p>
+<p>${tr("Am Körper zeigen gelbe Linien eine leichte, rote eine deutliche Abweichung. Grün bedeutet, dass gerade keine Abweichung markiert ist. Die Linien reagieren auf die erkannte Phase. Der türkise Pfeil zeigt die Korrekturrichtung, die gestrichelte türkise Linie eine mögliche Haltung im Zielbereich. Die farbige Skizze im Fokus zeigt den auffälligen Moment des letzten Schlags.")}</p>
+<p>${tr("Grau gestrichelte Beine sind unsicher. Du kannst im eigenen Video mit „Punkte korrigieren“ alle sieben Körperpunkte für das aktuelle Bild verschieben. „Automatik“ stellt den ursprünglichen Wert wieder her. Im Durchzug prüft die App, ob sich der Oberkörper bei noch stark gebeugten Knien zu früh öffnet. Bei unsicherem Knöchel nutzt sie eine deutliche Rücklage und ein klar erkennbares, hoch stehendes Knie. Ein Haken zeigt den groben Richtbereich der App, ein Ausrufezeichen eine Abweichung. Ein Strich steht für einen Messwert ohne Bewertung. Die Grenzen sind Faustregeln der App. Je nach Körperbau können andere Winkel passen.")}</p>
 <p><strong>${tr("Oberkörper")}</strong><br>${tr("Hüfte bis Schulter gegen die Senkrechte. Bei Blick nach links entspricht die Vorlage etwa 11 Uhr (hier 15–35°), die Rücklage etwa 1 Uhr (10–35°). Bei Blick nach rechts ist es umgekehrt. Die Uhr dient als Merkhilfe.")}</p>
-<p><strong>${tr("Schienbein")}</strong><br>${tr("Die Linie vom Knöchel zum Knie sollte in der Auslage möglichst senkrecht stehen. RowForm toleriert bis zu 10° Neigung zum Sitz. Zum Schwungrad sind es 3° im Video und 6° im Live-Coach. Für Schienbein und Arm in der Auslage gelten die angezeigten, gerundeten Gradwerte.")}</p>
+<p><strong>${tr("Schienbein")}</strong><br>${tr("Die Linie vom Knöchel zum Knie sollte in der Auslage möglichst senkrecht stehen. RowForm toleriert bis zu 10° Neigung zum Rollsitz. Zum Schwungrad sind es 3° im Video und 6° im Live-Coach. Für Schienbein und Arm in der Auslage gelten die angezeigten, gerundeten Gradwerte.")}</p>
 <p><strong>${tr("Arme und Beine")}</strong><br>${tr("In der Auslage gelten die Arme ab 160° als lang. Je nach Perspektive und erkannter Ellenbogenposition kann der Messwert auch bei gestrecktem Arm unter 180° liegen. Im Endzug prüft die App auf gebeugte Arme und gestreckte Beine.")}</p>
-<p><strong>${tr("Hüfte eilt voraus · Shooting the Slide")}</strong><br>${tr("Im ersten Teil des Durchzugs vergleicht RowForm den Weg von Hüfte, Schulter und Handgelenk. Wenn die Hüfte beiden vorauseilt und die Vorlage deutlich zunimmt, zeigt der Pfeil die Schulterposition bei gleichbleibender Vorlage. Der Hinweis braucht mindestens zwei aufeinanderfolgende Messungen. Hüfte und Handgelenk stehen stellvertretend für Sitz und Griff.")}</p>
-<p><strong>${tr("Knie zu früh hoch")}</strong><br>${tr("Beim Vorrollen sollen die Hände erst über die Knie hinaus. Die App schätzt die Griffposition anhand von Zeigefinger und kleinem Finger auf der Kameraseite. Steigt das Knie, während die Hand noch dahinter ist, zeigen die farbigen Beinlinien die Stelle. Der türkise Pfeil zeigt den Weg der Hand. Bei Verdeckungen oder fast gleichzeitiger Bewegung bleibt die Reihenfolge unbewertet.")}</p>
-<p><strong>${tr("Vorrollen")}</strong><br>${tr("Das Verhältnis vergleicht den Durchzug mit der Erholung bis zur nächsten Auslage. 1 zu 2 ist ein Richtwert. Bis 24 Schläge pro Minute markiert die App Werte unter 1 zu 1,65. Für jeden weiteren Schlag pro Minute sinkt die Grenze um 0,05 bis auf 1 zu 1.")}</p>
-<p><strong>${tr("Sitztempo")}</strong><br>${tr("Die Hüfte steht für den Sitz. Die App vergleicht das Tempo von 55 bis 90 % des Rollwegs mit dem Tempo von 20 bis 55 %. Ab dem 1,45-Fachen erscheint ein Hinweis. 1,00× bedeutet gleiches Tempo. Diese Grenzen sind Faustregeln für eine feste Seitenansicht. Bei zu wenigen Bildern oder einem Seitenwechsel entfällt die Tempobewertung.")}</p>
+<p><strong>${tr("Sitz eilt voraus · Shooting the slide")}</strong><br>${tr("Beim Beinstoß eilt der Sitz den Schultern und dem Griff voraus. Die Vorlage nimmt dadurch zu. RowForm vergleicht dazu Hüfte, Schulter und Handgelenk in mindestens zwei aufeinanderfolgenden Bildern. Der Pfeil zeigt, wo die Schulter bei gleichbleibender Vorlage wäre.")}</p>
+<p><strong>${tr("Knie kommen zu früh hoch")}</strong><br>${tr("Beim Vorrollen sollen die Hände erst über die Knie hinaus. Die App schätzt die Griffposition anhand von Zeigefinger und kleinem Finger auf der Kameraseite. Steigt das Knie, während die Hand noch dahinter ist, zeigen die farbigen Beinlinien die Stelle. Der türkise Pfeil zeigt den Weg der Hand. Bei Verdeckungen oder fast gleichzeitiger Bewegung bleibt die Reihenfolge unbewertet.")}</p>
+<p><strong>${tr("Vorrollen")}</strong><br>${tr("Das Zeitverhältnis vergleicht Durchzug und Vorrollen bis zur nächsten Auslage. 1 zu 2 ist ein Richtwert. Bis 24 Schläge pro Minute markiert die App Werte unter 1 zu 1,65. Für jeden weiteren Schlag pro Minute sinkt die Grenze um 0,05 bis auf 1 zu 1.")}</p>
+<p><strong>${tr("Rolltempo")}</strong><br>${tr("Steigt das Rolltempo zur Auslage hin stark an, spricht man von „Rushing the slide“. RowForm vergleicht die Geschwindigkeit der Hüfte bei 55–90 % des Rollwegs mit der bei 20–55 %. Ab dem 1,45-Fachen erscheint ein Hinweis. 1,00× bedeutet gleiches Rolltempo. Die Vorrollzeit wird davon getrennt bewertet.")}</p>
 <p><strong>${tr("Grenzen der Messung")}</strong><br>${tr("Die 2D-Punkte zeigen keine Wirbelsäulenkontur. Prüfe Rückenrundung und Haltung selbst im Bild. Verdeckungen und eine schiefe Kamera verfälschen die Messung. Die Schlagphasen werden aus der Handbewegung geschätzt.")}</p>`)
 $('pmHelp').onclick=()=>popup(tr('Kraftkurve und PM5'),`
 <p>${tr("Die Kurve zeigt, wie die Kraft im Durchzug ansteigt und abfällt. Die Höhe ist relativ zum größten empfangenen Wert, die Breite entspricht der Reihenfolge der Messpunkte. Die Spitzenkraft in Newton kommt separat vom Monitor.")}</p>
@@ -203,7 +203,7 @@ function render(){
  if(stroke)$('strokeBadge').textContent=tr('Schlag ')+(f.stroke+1)+' / '+strokes.length
  const cue=!demo&&visible&&issue
  $('source').className=cue?(issue.level===2?'cue severe':'cue mild'):''
- $('source').textContent=gap?tr('Nicht analysiert'):cue?issue.cue:demo?tr('KI-Fehlerbeispiel'):f?.edited?tr('Manuell korrigiert'):f?.uncertain?tr('Beinwinkel unsicher'):f?.overlap?tr('Knie verdeckt'):recorded?tr('Aufnahme'):tr('Eigenes Video')
+ $('source').textContent=gap?tr('Nicht analysiert'):cue?issue.cue:demo?tr('KI-Fehlerbeispiel'):f?.edited?tr('Manuell korrigiert'):f?.uncertain?tr('Kniewinkel unsicher'):f?.overlap?tr('Knie verdeckt'):recorded?tr('Aufnahme'):tr('Eigenes Video')
  if(!demo){
   $('correct').disabled=!f?.points
   $('correct').textContent=f?.edited?tr('Punkte angepasst'):tr('Punkte korrigieren')
@@ -679,7 +679,7 @@ async function createMovie(compact){
  }
 }
 $('export').onclick=()=>{
- const rows=[[tr('Sekunde'),tr('Schlag'),'Phase',tr('Vorlage_grad'),tr('Schienbein_grad'),tr('Arm_grad'),tr('Knie_grad'),tr('Spm'),tr('Durchzug_s'),tr('Watt'),'Pace_s',tr('Spitzenkraft_N'),tr('Zuglaenge_m'),tr('Puls'),tr('Erholung_s'),tr('Kraftkurve_roh'),tr('Beinstatus'),tr('Video_Erholung_s'),tr('Erholung_pro_Durchzug'),tr('Sitztempo_Faktor'),tr('Erholung_zu_kurz'),tr('Sitz_beschleunigt'),tr('Huefte_eilt_voraus'),tr('Knie_zu_frueh_hoch')]]
+ const rows=[[tr('Sekunde'),tr('Schlag'),'Phase',tr('Oberkoerperwinkel_grad'),tr('Schienbeinwinkel_grad'),tr('Ellenbogenwinkel_grad'),tr('Kniewinkel_grad'),tr('Schlagfrequenz_Spm'),tr('Durchzug_s'),tr('Watt'),'Pace_s',tr('Spitzenkraft_N'),tr('Durchzugslaenge_m'),tr('Puls'),tr('Vorrollzeit_s'),tr('Kraftkurve_roh'),tr('Beinstatus'),tr('Video_Vorrollzeit_s'),tr('Vorrollzeit_pro_Durchzugszeit'),tr('Rolltempo_Faktor'),tr('Vorrollzeit_zu_kurz'),tr('Rolltempo_steigt'),tr('Sitz_eilt_voraus'),tr('Knie_zu_frueh_hoch')]]
  for(const f of frames){
   const stroke=strokes[f.stroke],d=statsAt(stroke),r=stroke?.recovery
   rows.push([f.t,stroke?f.stroke+1:null,phases[f.phase],f.body,f.uncertain||hiddenLeg(f)?null:f.shin,hiddenArm(f)?null:f.arm,f.uncertain||hiddenLeg(f)?null:f.knee,d.rate??stroke?.rate,d.drive??stroke?.drive,d.watts,d.pace,d.peak,d.length,d.pulse,d.recovery,f.phase===2?d.curve?.join(' '):'',!f.points?tr('fehlend'):f.manual?tr('manuell'):f.uncertain?tr('unsicher'):hiddenLeg(f)?tr('verdeckt'):tr('automatisch'),r?.duration,r?.ratio,r?.speed,...[r?.shortRecovery,r?.rush,stroke?.slide?.level,r?.earlyKnees].map(v=>v==null?'':v?tr('ja'):tr('nein'))])
@@ -744,32 +744,32 @@ function displayResult(event){
  coachState=state
  const complete=state==='result'
  const cue=complete?shouldSpeak(errors,performance.now()/1000,+voice.value):null
- const key=errors.find(k=>cues[k][2]===cue)??errors.find(k=>k==='slide'||recoveryCues[k])??errors[0]
+ const key=cue??errors.find(k=>k==='slide'||recoveryCues[k])??errors[0]
  previewKey=key
- const issue=cues[key],r=event.recovery
+ const issue=key?instruction(key):null,r=event.recovery
  const neutral={
   starting:[tr('Kamera einrichten'),tr('Prüfe, ob dein ganzer Körper im Bild ist.')],
   idle:[tr('Bereit zum Rudern'),tr('Rudere einen vollständigen Schlag.')],
   lost:[tr('Körper nicht erkannt'),tr('Prüfe die Seitenansicht und den Bildausschnitt.')],
-  unclear:[tr('Zug unklar'),tr('Prüfe, ob Knie, Füße und Hände sichtbar sind.')],
+  unclear:[tr('Schlag unklar'),tr('Prüfe, ob Knie, Füße und Hände sichtbar sind.')],
   off:[tr('Analyse pausiert'),tr('Prüfe die Kamera und die Gelenkerkennung.')]
  }
- const [main,hint]=complete?(issue?issue.slice(1).map(tr):event.partial?[tr('Auslage verdeckt'),tr('Knie und Ellenbogen überlagern sich.')]:[tr('Im Zielbereich'),tr('Weiter so.')]):neutral[state]
+ const [main,hint]=complete?(issue?[issue.title,issue.cue]:event.partial?[tr('Auslage verdeckt'),tr('Knie und Ellenbogen überlagern sich.')]:[tr('Im Zielbereich'),tr('Weiter so.')]):neutral[state]
  $('feedback').dataset.tone=complete?(key?'correct':event.partial?'ready':'good'):'ready'
- $('lastStroke').textContent=complete?((exampleMode?tr('Beispiel '):tr('Schlag '))+count+(issue?' · '+phases[issue[0]]:'')):tr('Live-Coach')
+ $('lastStroke').textContent=complete?((exampleMode?tr('Beispiel '):tr('Schlag '))+count+(issue?' · '+phases[cues[key][0]]:'')):tr('Live-Coach')
  $('callout').textContent=main
  $('action').textContent=hint
  $('liveRhythm').hidden=!r
  $('liveRhythm').textContent=r?[
-  r.earlyKnees&&key!=='earlyKnees'?tr('Knie zu früh hoch'):tr('Vorrollen vor diesem Zug'),
-  (r.shortRecovery?tr('Erholung zu kurz '):'')+ratioText(r),
-  (r.rush?tr('Sitz zu schnell '):tr('Sitztempo '))+speedText(r)
+  r.earlyKnees&&key!=='earlyKnees'?tr('Knie kommen zu früh hoch'):tr('Vorrollen des letzten Schlags'),
+  (r.shortRecovery?tr('Vorrollzeit zu kurz '):'')+ratioText(r),
+  (r.rush?tr('Rolltempo steigt '):tr('Rolltempo '))+speedText(r)
  ].join(' · '):''
  $('liveRhythm').className=r?.earlyKnees||r?.rush||r?.shortRecovery?'miss':''
  const sketch=$('sketch')
  let pose=key==='earlyKnees'?r?.kneePose:key===errors.find(k=>!recoveryCues[k])?event.snapshot:null
  if(exampleMode&&issue&&region[key]){
-  const points=samples[issue[0]].map(x=>[...x])
+  const points=samples[cues[key][0]].map(x=>[...x])
   if(key==='arms'){points[2]=[528,240];points[3]=[438,200]}
   if(key==='over')points[5]=[360,231]
   if(key==='swing')points[1]=[649,144]
@@ -876,7 +876,7 @@ async function trackLive(id){
      if(!rec.classList.contains('focused'))showLiveAngles(f)
      $('focus').disabled=false
      displayResult(event)
-     tracking.textContent=f?.uncertain?tr('Bein unsicher · Winkel ausgeblendet'):f?.overlap?tr('Knie und Ellenbogen überlagern sich'):f?tr('Neigung zum Schwungrad (+) oder zum Sitz (−)'):tr('Zeige Kopf, Hände und Füße von der Seite.')
+     tracking.textContent=f?.uncertain?tr('Bein unsicher · Winkel ausgeblendet'):f?.overlap?tr('Knie und Ellenbogen überlagern sich'):f?tr('Neigung zum Schwungrad (+) oder zum Rollsitz (−)'):tr('Zeige Kopf, Hände und Füße von der Seite.')
     }catch{fallback();return}
    }else if(now-changed>1300)displayResult(engine.push(null,now/1000))
    liveFrame=requestAnimationFrame(tick)

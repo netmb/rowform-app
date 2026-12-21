@@ -119,8 +119,8 @@ export function checks(f){
  const rows=[
  [tr('Oberkörper'),tiltLabel,Math.abs(body),p===0?between(body,15,35):p===2?between(body,-35,-10):null],
  [tr('Schienbein'),p===0?tr('Nahezu senkrecht'):shin>0?tr('Vor der Senkrechten'):tr('Zur Senkrechten'),Math.abs(shin),p===0?short<=0&&over<=0:null],
- [tr('Armwinkel'),p===0?tr('Arme lang · ab 160°'):p===2?tr('Griff zum Körper'):tr('Am Ellenbogen'),arm,p===0?bent<=0:p===2?arm<105:null],
- [tr('Kniewinkel'),p===0?tr('Kompression'):p===2?tr('Beine gestreckt'):tr('Am Kniegelenk'),knee,p===2?knee>=155:null]
+ [tr('Ellenbogenwinkel'),p===0?tr('Arme lang · ab 160°'):p===2?tr('Griff zum Körper'):tr('Am Ellenbogen'),arm,p===0?bent<=0:p===2?arm<105:null],
+ [tr('Kniewinkel'),p===0?tr('Kniebeugung in der Auslage'):p===2?tr('Beine gestreckt'):tr('Am Kniegelenk'),knee,p===2?knee>=155:null]
  ]
  if(hiddenArm(f))rows[2].splice(1,3,tr('Ellenbogen verdeckt'),null,null)
  if(hiddenLeg(f))for(const i of [1,3]){

@@ -1,6 +1,6 @@
 // The hip approximates the seat, the wrist approximates the handle.
 // Express displacement in torso lengths, positive away from the flywheel.
-export const slideCue=[1,'Hüfte eilt voraus','Hüfte und Schultern gemeinsam zurück.']
+export const slideCue=[1,'Sitz eilt voraus','Sitz und Schultern gemeinsam nach hinten bewegen.']
 const joints=[[4,'hipConfidence'],[1,'shoulderConfidence'],[3,'wristConfidence']]
 function visible(f){
  return f?.size>0&&Number.isFinite(f.body)&&joints.every(([i,key])=>Number.isFinite(f.points?.[i]?.[0])&&

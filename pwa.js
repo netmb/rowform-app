@@ -46,7 +46,7 @@ async function register(){
   status('unsupported',tr('Nur online verfügbar'),tr('Für den Offlinebetrieb braucht RowForm HTTPS oder localhost und einen Browser mit Service-Worker-Unterstützung.'))
   return
  }
- status('busy',tr('Offline-Version wird vorbereitet …'),tr('App, KI-Modell und Stimmen belegen rund 60 MB. Lass RowForm beim ersten Laden geöffnet.'))
+ status('busy',tr('Offline-Version wird vorbereitet …'),tr('App, KI-Modell und Stimmen belegen rund 56 MB. Lass RowForm beim ersten Laden geöffnet.'))
  try{
   registration=await navigator.serviceWorker.register('./sw.js',{scope:'./',updateViaCache:'none'})
   function watch(){

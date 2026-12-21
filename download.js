@@ -40,7 +40,7 @@ td,th{border-bottom:1px solid #cdd6d8;vertical-align:top;padding:.45em}tr{break-
 @media(max-width:600px){table{font-size:.77em}td,th{padding:.3em}}@media print{body{padding:0;font-size:10pt}}</style>
 <header><h1>${tr("RowForm · Technikanalyse")}</h1><b>${escape(name)} · ${precise(duration)} · ${strokes.length} ${strokes.length===1?tr('Schlag'):tr('Schläge')}</b></header>
 <p>${tr("Analysierte Abschnitte")}<br>${sections}</p>
-${medianRatio==null?'':`<p>${tr("Durchzug zu Erholung im Median")} <b>${tr("1 zu")} `+decimal(medianRatio)+'</b></p>'}
+${medianRatio==null?'':`<p>${tr("Durchzug zu Vorrollen im Median")} <b>${tr("1 zu")} `+decimal(medianRatio)+'</b></p>'}
 <h2 style="color:#964000">${tr("Wiederkehrende Fehler")}</h2>${list(faults,strokes.length<2?tr('Zu wenige Schläge für Wiederholungen.'):tr('Keine wiederkehrenden Fehler gemessen.'))}
 <h2 style="color:#367017">${tr("Das läuft gut")}</h2>${list(strengths,tr('Keine ausreichend belegte Stärke.'))}
 <h2>${tr("Alle Technikmerkmale")}</h2><p>${tr("Gezählt werden nur auswertbare Schläge. Ein Fehler gilt ab zwei Schlägen als wiederkehrend. Eine Stärke setzt mindestens 80 % im Zielbereich und Messwerte für mindestens drei und mindestens die Hälfte der Schläge voraus.")}</p>

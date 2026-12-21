@@ -1,32 +1,22 @@
-import {tr} from './language.js'
-import {slideCue} from './slide.js'
-import {recoveryCues,recoveryIssues} from './recovery.js'
+import {tr,language} from './language.js'
+import {commands} from './commands.js'
+import {cues} from './coach.js'
+import {recoveryIssues} from './recovery.js'
 import {hiddenArm,hiddenLeg} from './timing.js'
 import {severity} from './highlight.js'
 import {checks} from './motion.js'
 
 // Same thresholds as the coloured lines. One instruction per deviation.
-const hints={
- slide:[slideCue[1],'Schultern mitnehmen',slideCue[2]],
- upright:['Zu wenig Vorlage','Oberkörper weiter vor','Aus der Hüfte weiter nach vorn neigen.'],
- forward:['Zu viel Vorlage','Oberkörper aufrichten','In der Auslage aufrechter bleiben.'],
- deep:['Zu weit zurückgelehnt','Weniger zurücklehnen','Endzug aufrechter beenden.'],
- layback:['Zu wenig Rücklage','Leicht zurücklehnen','Im Endzug etwas weiter zurücklehnen.'],
- swing:['Rumpf zu früh offen','Erst die Beine','Vorlage beim Beindruck halten.'],
- arms:['Armzug zu früh','Arme länger strecken','Beim Beindruck die Arme lang lassen.'],
- over:['Zu weit vorgerollt','Früher stoppen','Mit senkrechten Schienbeinen stoppen.'],
- short:['Auslage zu kurz','Weiter vorrollen','Schienbeine bis zur Senkrechten bringen.'],
- bent:['Arme schon gebeugt','Arme strecken','Mit langen Armen beginnen.'],
- handle:['Armzug zu kurz','Griff näher heran','Griff zu den unteren Rippen ziehen.'],
- legs:['Knie noch gebeugt','Beine strecken','Beindruck zu Ende führen.']
+export function instruction(key){
+ const [,title,action]=cues[key]
+ return {key,title:tr(title),cue:commands[language][key],action:tr(action)}
 }
 export function findings(f,levels=severity(f)){
  if(!f?.points)return []
  const p=f.phase,items=[]
  function add(row,key,level){
   if(!level)return
-  const [title,cue,action]=hints[key].map(tr)
-  items.push({row,key,level,title,cue,action})
+  items.push({row,level,...instruction(key)})
  }
  if(p===0){
   add(0,f.body<15?'upright':'forward',levels.body)
@@ -44,10 +34,8 @@ export function findings(f,levels=severity(f)){
 }
 
 export function recoveryFinding(key,r){
- const [,title,action]=recoveryCues[key].map(tr)
- if(key==='earlyKnees')return {key,title,action,level:r.kneeLevel,cue:tr('Erst Hände vor'),row:3}
- const level=key==='rush'?(r.speed>=1.9?2:1):(r.ratio<r.minimum-.35?2:1)
- return {key,title,action,level,cue:tr(key==='rush'?'Gleichmäßig anrollen':'Mehr Zeit zum Vorrollen')}
+ const level=key==='earlyKnees'?r.kneeLevel:key==='rush'?(r.speed>=1.9?2:1):(r.ratio<r.minimum-.35?2:1)
+ return {...instruction(key),level,...(key==='earlyKnees'?{row:3}:{})}
 }
 export function feedback(f,stroke,demo=false){
  const issues=findings(f),r=stroke?.recovery
@@ -61,10 +49,10 @@ export function feedback(f,stroke,demo=false){
 const criteria=[
  [0,0,'Vorlage im Zielbereich'],[2,0,'Rücklage im Zielbereich'],
  [0,1,'Schienbeine fast senkrecht'],[2,3,'Beine gestreckt'],
- [0,2,'Arme lang'],[2,2,'Armwinkel im Zielbereich'],
- [1,'slide','Hüfte eilt nicht voraus'],[1,0,'Keine frühe Rumpföffnung'],[1,2,'Kein früher Armzug'],
- [3,'shortRecovery','Erholung lang genug'],[3,'rush','Kein Temposprung vor der Auslage'],
- [3,'earlyKnees','Hände zuerst vorbei']
+ [0,2,'Arme lang'],[2,2,'Ellenbogenwinkel im Zielbereich'],
+ [1,'slide','Sitz und Schultern synchron'],[1,0,'Oberkörpereinsatz im richtigen Moment'],[1,2,'Armzug im richtigen Moment'],
+ [3,'shortRecovery','Vorrollzeit im Zielbereich'],[3,'rush','Gleichmäßiges Vorrollen'],
+ [3,'earlyKnees','Hände vor dem Anrollen an den Knien vorbei']
 ]
 // Sample the two reversals once. For timing, examine the whole drive,
 // counting even a sustained deviation only once per stroke.

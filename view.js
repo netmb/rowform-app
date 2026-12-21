@@ -30,7 +30,7 @@ $('phases').innerHTML=phases.map((p,i)=>'<button><svg viewBox="0 0 56 38" stroke
 const diagrams=['M6 5 19 28h12M15 20a9 9 0 0 1 13 8','M11 30 14 6 29 18M13 16q5 1 8-4','M4 23 18 17 32 14M10 20q4-9 16-5','M29 23 8 9 12 31M16 14a9 9 0 0 1-6 5']
 const art=diagrams.map((path,i)=>'<svg viewBox="0 0 36 36" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round"><path stroke-dasharray="2 4" opacity=".6" d="'+['M19 28V4','M11 30V3','M4 23H32','M8 9v22'][i]+'"/><path d="'+path+'"/><circle cx="'+[19,14,18,8][i]+'" cy="'+[28,6,17,9][i]+'" r="3.2" fill="#191c1f"/></svg>')
 const manual=[
- 'Der obere Rücken wirkt gerundet. Prüfe, ob die Vorlage aus der Hüfte kommt. Der Rumpfwinkel allein zeigt das nicht.',
+ 'Der obere Rücken wirkt gerundet. Prüfe, ob die Vorlage aus der Hüfte kommt. Der Oberkörperwinkel allein zeigt das nicht.',
  'Der Oberkörper ist schon aufrecht, die Knie sind noch gebeugt. Prüfe im Video, wann sich die Hüfte öffnet.',
  'Prüfe bei gestreckten Beinen die Rücklage. Bleiben die Schultern locker und die Handgelenke gerade?',
  'Die Vorlage wirkt stark. Führe erst die Hände vor, kippe dann aus der Hüfte und rolle anschließend an.'
@@ -38,7 +38,7 @@ const manual=[
 export function showChecks(f,demo,stroke,marks=[]){
  const has=!!f?.points,p=f?.phase
  const {issues,r,rolling,key,primary}=feedback(f,stroke,demo)
- const rows=has?checks(f):[tr('Oberkörper'),tr('Schienbein'),tr('Armwinkel'),tr('Kniewinkel')].map(k=>[k,tr('Keine Messung'),null,null])
+ const rows=has?checks(f):[tr('Oberkörper'),tr('Schienbein'),tr('Ellenbogenwinkel'),tr('Kniewinkel')].map(k=>[k,tr('Keine Messung'),null,null])
  for(const {row,title} of issues){
   rows[row][1]=title
   rows[row][3]=false
@@ -51,14 +51,14 @@ export function showChecks(f,demo,stroke,marks=[]){
  }).join('')
  let title=tr('Technikhinweis'),advice=tr('Rücken lang halten.'),detail=''
  if(rolling){
-  title=primary?.title??(r?tr('Rhythmus'):tr('Erholung nicht auswertbar'))
+  title=primary?.title??(r?tr('Schlagrhythmus'):tr('Vorrollen nicht auswertbar'))
   advice=primary?.action??(r?rhythmText(r):tr('Durchzug und nächste Auslage müssen sichtbar sein.'))
   if(r){
-   const ratio=r.shortRecovery&&key!=='shortRecovery'?tr('Erholung zu kurz'):tr('Zug / Erholung')
-   const speed=r.rush&&key!=='rush'?tr('Sitz wird zu schnell'):r.speed==null?tr('Sitztempo'):tr('Sitztempo am Ende')
+   const ratio=r.shortRecovery&&key!=='shortRecovery'?tr('Vorrollzeit zu kurz'):tr('Durchzug / Vorrollen')
+   const speed=r.rush&&key!=='rush'?tr('Rolltempo steigt'):r.speed==null?tr('Rolltempo'):tr('Rolltempo vor der Auslage')
    detail='<span class="timingLine '+(r.shortRecovery?'miss':'')+'">'+ratio+'<b>'+ratioText(r)+'</b></span>'+
     '<span class="timingLine '+(r.rush?'miss':'')+'">'+speed+'<b>'+speedText(r)+'</b></span>'
-   if(key==='earlyKnees')detail=tr('Die Hand ist noch hinter dem Knie.')+(r.shortRecovery?tr(' Auch die Erholung ist kurz.'):'')
+   if(key==='earlyKnees')detail=tr('Die Hand ist noch hinter dem Knie.')+(r.shortRecovery?tr(' Auch die Vorrollzeit ist kurz.'):'')
    else{
     if(primary)detail+=rhythmText(r)+'<br>'
     detail+=tr('Hinweis unter 1 : ')+decimal(r.minimum)+tr(' bei ')+Math.round(r.rate)+tr(' S/min')
@@ -75,14 +75,14 @@ export function showChecks(f,demo,stroke,marks=[]){
    const goal=p===0?tr('Vorlage'):tr('Rücklage')
    const roundedBoundary=[10,15,35].includes(value)&&value!==angle
    detail=(roundedBoundary?angle.toFixed(1).replace('.',decimalMark):value)+'° '+actual+tr(' · Ziel ')+limit+(actual===goal?'':' '+goal)
-  }else if(primary.key==='swing')detail=tr('Beine noch gebeugt')
-  else if(primary.key==='slide')detail=tr('Shooting the Slide · Hände und Schultern bleiben zurück.')
+  }else if(primary.key==='swing')detail=tr('Knie noch gebeugt')
+  else if(primary.key==='slide')detail=tr('Der Sitz bewegt sich schneller nach hinten als Schultern und Griff.')
  }else if(!has)advice=tr('Gelenke nicht sichtbar. Kameraposition prüfen.')
  else if(p==null)advice=tr('Keine Schlagphase erkannt.')
  else if(f.uncertain||hiddenLeg(f))advice=tr('Beinpunkte prüfen oder korrigieren.')
  else if(demo){title=tr('Sichtprüfung');advice=tr(manual[p])}
- else if(p===3)advice=tr('Hände vor, Oberkörper vor, dann anrollen.')
- else if(p===1)advice=tr('Erst Beine, dann Oberkörper, dann Arme.')
+ else if(p===3)advice=tr('Hände weg, in die Vorlage, dann anrollen.')
+ else if(p===1)advice=tr('Beinstoß, Oberkörpereinsatz, Armzug.')
  else{title=phases[p];advice=tr('Bewertete Winkel im Zielbereich.')}
  $('tip').className=primary?(primary.level===2?'severe':'mild'):''
  $('tip').innerHTML='<strong>'+icon(primary?'warn':'bulb')+title+'</strong>'+advice+(detail?'<small>'+detail+'</small>':'')
@@ -119,21 +119,21 @@ export function showReport(report,count,jump){
  }
  const formFaults=report.faults.filter(a=>a.phase!==3&&a.row!=='slide'),formStrengths=report.strengths.filter(a=>a.phase!==3&&a.row!=='slide')
  fill('faults',formFaults,count<2?tr('Für Wiederholungen braucht es mehrere Schläge.'):tr('Keine weiteren wiederholten Fehler.'))
- fill('strengths',formStrengths,count<3?tr('Ab drei auswertbaren Schlägen.'):tr('Noch keine verlässliche Stärke bei Haltung und Zug.'))
+ fill('strengths',formStrengths,count<3?tr('Ab drei auswertbaren Schlägen.'):tr('Noch keine verlässliche Stärke im Ruderschlag.'))
  const slide=report.rows.find(e=>e.row==='slide')
  const hit=slide.misses.get('slide')
  if(slide.total){
   const button=link({...slide,label:hit?.title??slide.label,times:hit?.times??slide.good,
-   context:'Shooting the Slide',action:hit?.action})
+   context:phases[1],action:hit?.action})
   button.classList.toggle('miss',!!hit)
   $('slideReport').replaceChildren(button)
- }else $('slideReport').textContent=tr('Shooting the Slide · nicht auswertbar')
- $('rhythmTitle').textContent=tr('Vorrollen')+(report.medianRatio==null?'':tr(' · Zug / Erholung im Median 1 : ')+decimal(report.medianRatio))
+ }else $('slideReport').textContent=tr('Sitz und Schultern · nicht auswertbar')
+ $('rhythmTitle').textContent=tr('Vorrollen')+(report.medianRatio==null?'':tr(' · Durchzug / Vorrollen im Median 1 : ')+decimal(report.medianRatio))
  const rhythm=$('rhythmReport')
  rhythm.replaceChildren()
  for(const {row,label,total,good,misses} of report.rows.filter(e=>e.phase===3)){
   const hit=misses.get(row)
-  const name=row==='earlyKnees'?tr('Hände und Knie'):row==='rush'?tr('Sitztempo'):tr('Erholung')
+  const name=row==='earlyKnees'?tr('Hände und Knie'):row==='rush'?tr('Rolltempo'):tr('Vorrollzeit')
   if(!total){
    const text=document.createElement('span')
    text.textContent=name+tr(' · nicht messbar')
@@ -141,7 +141,7 @@ export function showReport(report,count,jump){
    continue
   }
   const context=row==='earlyKnees'&&total<count?(count-total)+tr(' unklar'):tr('Vorrollen')
-  const button=link({label:hit?.title??(row==='rush'?tr('Sitztempo unauffällig'):label),phase:3,context,
+  const button=link({label:hit?.title??(row==='rush'?tr('Gleichmäßiges Vorrollen'):label),phase:3,context,
    times:hit?.times??good,total,action:hit?.action})
   button.classList.toggle('miss',!!hit)
   if(row==='earlyKnees'){
@@ -246,11 +246,11 @@ export function graph(data,label){
   const points=curve.map((v,i)=>[40+530*i/(curve.length-1),128-v/max*116])
   const path='M'+points.map(pair=>pair.join(',')).join(' L')
   const [x,y]=points[curve.indexOf(max)]
-  $('graph').innerHTML='<svg viewBox="0 0 590 160" font-size="13" fill="#a4a9af"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#baff48" stop-opacity=".28"/><stop offset="1" stop-color="#baff48" stop-opacity=".01"/></linearGradient></defs>'+[0,50,100].map(v=>'<text x="0" y="'+(132-v*1.16)+'">'+v+'%</text><path d="M40 '+(128-v*1.16)+'h530" stroke="#42474b" stroke-dasharray="4 5"/>').join('')+'<path fill="url(#fade)" d="'+path+' L570 128H40Z"/><path d="'+path+'" stroke="'+lime+'" stroke-width="3" stroke-linejoin="round" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="5" stroke="#151a10" stroke-width="2" fill="'+lime+`"/><text x="40" y="152">${tr("Zugbeginn")}</text><text x="570" y="152" text-anchor="end">${tr("Zugende")}</text></svg>`
+  $('graph').innerHTML='<svg viewBox="0 0 590 160" font-size="13" fill="#a4a9af"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#baff48" stop-opacity=".28"/><stop offset="1" stop-color="#baff48" stop-opacity=".01"/></linearGradient></defs>'+[0,50,100].map(v=>'<text x="0" y="'+(132-v*1.16)+'">'+v+'%</text><path d="M40 '+(128-v*1.16)+'h530" stroke="#42474b" stroke-dasharray="4 5"/>').join('')+'<path fill="url(#fade)" d="'+path+' L570 128H40Z"/><path d="'+path+'" stroke="'+lime+'" stroke-width="3" stroke-linejoin="round" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="5" stroke="#151a10" stroke-width="2" fill="'+lime+`"/><text x="40" y="152">${tr("Durchzugsbeginn")}</text><text x="570" y="152" text-anchor="end">${tr("Durchzugsende")}</text></svg>`
  }else $('graph').textContent=label==='Video'?tr('Für eine Kraftkurve verbinde den PM5 vor der Kameraaufnahme.'):label.includes(tr('ohne Kurve'))?tr('Dieser PM5 liefert keine Kraftkurve.'):tr('Noch keine Kraftkurve empfangen.')
  $('insight').textContent=max?summary(curve):''
  const split=pace?Math.floor(pace/60)+':'+(pace%60).toFixed(1).padStart(4,'0').replace('.',decimalMark):null
- $('stats').innerHTML=[[tr('Schlagfrequenz'),rate,tr('S/min')],['Pace',split,'/500 m'],[tr('Leistung'),watts,'W'],[tr('Spitzenkraft'),peak,'N'],[tr('Zuglänge'),length?.toFixed(2),'m'],[tr('Durchzug'),drive?.toFixed(2),'s']].map(([name,value,unit])=>'<div><small>'+name+'</small><b>'+(value==null?'–':String(value).replace('.',decimalMark))+' <em>'+unit+'</em></b></div>').join('')
+ $('stats').innerHTML=[[tr('Schlagfrequenz'),rate,tr('S/min')],['Pace',split,'/500 m'],[tr('Leistung'),watts,'W'],[tr('Spitzenkraft'),peak,'N'],[tr('Durchzugslänge'),length?.toFixed(2),'m'],[tr('Durchzug'),drive?.toFixed(2),'s']].map(([name,value,unit])=>'<div><small>'+name+'</small><b>'+(value==null?'–':String(value).replace('.',decimalMark))+' <em>'+unit+'</em></b></div>').join('')
 }
 
 // Burn the same primary instruction as the player into the video, without controls.
@@ -258,7 +258,7 @@ export function drawMovie(canvas,source,f,stroke,t){
  draw(source,f,false,true,canvas)
  const ctx=canvas.getContext('2d')
  const issue=feedback(f,stroke).primary
- const label=issue?.cue??(!f?tr('Nicht analysiert'):!f.points?tr('Keine Messung'):f.uncertain?tr('Beinwinkel unsicher'):f.overlap?tr('Knie verdeckt'):null)
+ const label=issue?.cue??(!f?tr('Nicht analysiert'):!f.points?tr('Keine Messung'):f.uncertain?tr('Kniewinkel unsicher'):f.overlap?tr('Knie verdeckt'):null)
  function badge(text,y,color,size){
   ctx.textAlign='left'
   ctx.font='700 '+size+'px Inter, sans-serif'

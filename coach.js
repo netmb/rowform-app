@@ -8,17 +8,17 @@ import {severity,region} from './highlight.js'
 export const cues={
  ...recoveryCues,
  slide:slideCue,
- arms:[1,'Arme zu früh','Beine zuerst, Arme lang lassen.'],
- swing:[1,'Rumpf zu früh offen','Halte die Vorlage beim Beindruck.'],
- over:[0,'Zu weit vorgerollt','Stoppe mit senkrechten Schienbeinen.'],
- bent:[0,'Arme gebeugt','Streck die Arme vor dem Zug.'],
- legs:[2,'Knie noch gebeugt','Schließe den Beindruck ab.'],
- deep:[2,'Zu viel Rücklage','Lehn dich weniger zurück.'],
- forward:[0,'Zu viel Vorlage','Neige dich etwas weniger vor.'],
- upright:[0,'Zu wenig Vorlage','Kippe aus der Hüfte nach vorn.'],
- short:[0,'Auslage kurz','Prüfe die Stellung der Schienbeine.'],
- layback:[2,'Rücklage fehlt','Lehn dich im Endzug leicht zurück.'],
- handle:[2,'Armzug kurz','Zieh den Griff zu den unteren Rippen.']
+ arms:[1,'Armzug zu früh','Arme beim Beinstoß lang lassen.'],
+ swing:[1,'Oberkörper öffnet zu früh','Vorlage zu Beginn des Beinstoßes halten.'],
+ over:[0,'Zu weit vorgerollt','Bei senkrechten Schienbeinen stoppen.'],
+ bent:[0,'Arme in der Auslage gebeugt','Mit langen Armen in die Auslage kommen.'],
+ legs:[2,'Knie noch gebeugt','Beinstoß abschließen.'],
+ deep:[2,'Zu viel Rücklage','Rücklage im Endzug verringern.'],
+ forward:[0,'Zu viel Vorlage','Vorlage in der Auslage verringern.'],
+ upright:[0,'Zu wenig Vorlage','Aus der Hüfte in die Vorlage gehen.'],
+ short:[0,'Auslage zu kurz','Bis zu senkrechten Schienbeinen vorrollen.'],
+ layback:[2,'Zu wenig Rücklage','Im Endzug leicht in die Rücklage gehen.'],
+ handle:[2,'Armzug zu kurz','Griff zu den unteren Rippen ziehen.']
 }
 function median(values){
  const sorted=[...values].sort((a,b)=>a-b)
@@ -181,6 +181,6 @@ export function speechPolicy(){
   const candidates=eligible.filter(k=>k===form||k==='slide'||recoveryCues[k])
   const key=candidates.sort((a,b)=>(spoken.get(a)??-Infinity)-(spoken.get(b)??-Infinity))[0]
   last=now;spoken.set(key,now)
-  return cues[key][2]
+  return key
  }
 }
