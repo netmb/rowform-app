@@ -1,3 +1,4 @@
+import {tr} from './language.js'
 const uuid=code=>'ce0600'+code+'-43e5-11e4-916c-0800200c9a66'
 export function packets(){
  let buffer=[],total=0,expected=0,count=0
@@ -43,7 +44,7 @@ export async function connect(onData,onClose){
     supported.push(code)
    }catch{}
   }
-  if(!supported.length||!server.connected)throw Error('Keine Schlagdaten verfügbar.')
+  if(!supported.length||!server.connected)throw Error(tr('Keine Schlagdaten verfügbar.'))
   return {device,curve:supported.includes('3d')}
  }catch(error){device.gatt.disconnect();throw error}
 }
@@ -59,5 +60,5 @@ export function summary(data){
    if(y<highest-.12*max)dip=Math.min(dip,y)
   }
  }
- return 'Kraftmaximum bei '+position+' % des Kurvenverlaufs. '+(double?'Einbruch mit erneutem Kraftanstieg. Übergänge prüfen.':'Kein ausgeprägter zweiter Anstieg.')
+ return tr('Kraftmaximum bei ')+position+tr(' % des Kurvenverlaufs. ')+(double?tr('Einbruch mit erneutem Kraftanstieg. Übergänge prüfen.'):tr('Kein ausgeprägter zweiter Anstieg.'))
 }

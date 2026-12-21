@@ -1,3 +1,4 @@
+import {tr,decimalMark} from './language.js'
 import {kneeOrder} from './knees.js'
 // Signed hip travel is a proxy for the seat on a stationary ergometer.
 // Thresholds are coaching heuristics, not Concept2 scoring rules.
@@ -6,11 +7,11 @@ export const recoveryCues={
  shortRecovery:[3,'Erholung zu kurz','Lass dir mehr Zeit beim Vorrollen.'],
  rush:[3,'Sitz wird zu schnell','Rolle gleichmäßig in die Auslage.']
 }
-export const decimal=n=>n.toFixed(2).replace('.',',')
+export const decimal=n=>n.toFixed(2).replace('.',decimalMark)
 export const ratioText=r=>'1 : '+decimal(r.ratio)
-export const speedText=r=>r.speed==null?'Tempo unklar':decimal(r.speed)+'×'
+export const speedText=r=>r.speed==null?tr('Tempo unklar'):decimal(r.speed)+'×'
 export function rhythmText(r){
- return 'Zug '+decimal(r.drive)+' s · Erholung '+decimal(r.duration)+' s'
+ return tr('Zug ')+decimal(r.drive)+tr(' s · Erholung ')+decimal(r.duration)+' s'
 }
 
 // Compare equal distances, excluding the initial body pivot and turnaround.

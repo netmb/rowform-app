@@ -1,3 +1,4 @@
+import {tr,decimalMark} from './language.js'
 import {adjustPoints} from './tracking.js'
 import {edges} from './highlight.js'
 import {hiddenLeg,hiddenArm} from './timing.js'
@@ -18,10 +19,10 @@ export function editPoints(video,frame,onSave){
   $('accept').disabled=!updated
   buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(selected===i)))
   const angle=v=>Math.round(Math.abs(v))+'°'
-  $('editSummary').textContent=!updated?'Bitte prüfe die Positionen.':[
-   (updated.body>=0?'Vorlage ':'Rücklage ')+angle(updated.body),
-   hiddenArm(updated)?'Ellenbogen verdeckt':'Arm '+angle(updated.arm),
-   updated.uncertain||hiddenLeg(updated)?'Bein unsicher':'Knie '+angle(updated.knee)+' · Schienbein '+angle(updated.shin)
+  $('editSummary').textContent=!updated?tr('Bitte prüfe die Positionen.'):[
+   (updated.body>=0?tr('Vorlage '):tr('Rücklage '))+angle(updated.body),
+   hiddenArm(updated)?tr('Ellenbogen verdeckt'):'Arm '+angle(updated.arm),
+   updated.uncertain||hiddenLeg(updated)?tr('Bein unsicher'):tr('Knie ')+angle(updated.knee)+tr(' · Schienbein ')+angle(updated.shin)
   ].join(' · ')
   ctx.clearRect(0,0,canvas.width,canvas.height)
   ctx.drawImage(video,x0,y0,w*scale,h*scale)
@@ -50,7 +51,7 @@ export function editPoints(video,frame,onSave){
   points[selected]=[Math.max(0,Math.min(w,(x-x0)/scale)),Math.max(0,Math.min(h,(y-y0)/scale))]
   edited.add(selected);paint()
  }
- $('editTime').textContent=frame.t.toFixed(1).replace('.',',')+' s'
+ $('editTime').textContent=frame.t.toFixed(1).replace('.',decimalMark)+' s'
  $('editClose').onclick=()=>dialog.close()
  buttons.forEach((b,i)=>b.onclick=()=>{selected=i;paint()})
  $('original').onclick=()=>{points=base.points.slice();edited.clear();paint()}

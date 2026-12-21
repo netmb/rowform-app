@@ -1,10 +1,11 @@
+import {tr,decimalMark,language} from './language.js'
 import {phases} from './motion.js'
 import {decimal} from './recovery.js'
 
 export function precise(t){
  const ticks=Math.round(t*10),seconds=Math.floor(ticks/10)
  const pad=n=>String(n).padStart(2,'0')
- return (seconds>=3600?Math.floor(seconds/3600)+':'+pad(Math.floor(seconds/60)%60):Math.floor(seconds/60))+':'+pad(seconds%60)+','+ticks%10
+ return (seconds>=3600?Math.floor(seconds/3600)+':'+pad(Math.floor(seconds/60)%60):Math.floor(seconds/60))+':'+pad(seconds%60)+decimalMark+ticks%10
 }
 
 const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
@@ -24,28 +25,28 @@ export function reportHTML({name,duration,ranges,strokes,byTick,report}){
   for(const {title,times} of row.misses.values())for(const t of times)log(t,title)
  }
  const list=(items,empty)=>items.length?'<ul>'+items.map(({label,times,total,phase,action})=>
-  '<li><b>'+label+' · '+times.length+' von '+total+'</b> · '+phases[phase]+(action?'<br>'+action:'')+'</li>').join('')+'</ul>':empty
+  '<li><b>'+label+' · '+times.length+tr(' von ')+total+'</b> · '+phases[phase]+(action?'<br>'+action:'')+'</li>').join('')+'</ul>':empty
  const checks=rows.map(({phase,label,total,good,misses})=>'<tr><td>'+phases[phase]+'</td><td>'+label+'</td><td>'+
-  (total?good.length+' von '+total:'–')+'</td><td>'+([...misses.values()].map(({title,times,action})=>title+' ('+times.length+') · '+action).join('<br>')||(total?'–':'Nicht messbar'))+'</td></tr>').join('')
+  (total?good.length+tr(' von ')+total:'–')+'</td><td>'+([...misses.values()].map(({title,times,action})=>title+' ('+times.length+') · '+action).join('<br>')||(total?'–':tr('Nicht messbar')))+'</td></tr>').join('')
  const details=strokes.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+precise(s.times[0])+'</td><td>'+measured[i]+' / '+rows.length+'</td><td>'+
-  (notes[i].sort((a,b)=>a.t-b.t).map(({title,t})=>precise(t)+' · '+title).join('<br>')||(measured[i]?'Keine Auffälligkeit gemessen':'Keine Messung'))+'</td></tr>').join('')
- return `<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>RowForm · Analysebericht</title><style>
+  (notes[i].sort((a,b)=>a.t-b.t).map(({title,t})=>precise(t)+' · '+title).join('<br>')||(measured[i]?tr('Keine Auffälligkeit gemessen'):tr('Keine Messung')))+'</td></tr>').join('')
+ return `<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${tr("RowForm · Analysebericht")}</title><style>
 body{max-width:900px;margin:auto;padding:4%;font:16px/1.5 system-ui;color:#192329;overflow-wrap:anywhere}
 header{border-top:6px solid #89bc31}h1{margin:.5em 0 0;letter-spacing:-.04em}h2{font-size:1.2em;margin-bottom:.3em;break-after:avoid}
 p,small{color:#49565b}ul{padding-left:1.2em;margin:0}li{margin:.4em 0;break-inside:avoid}
 table{width:100%;text-align:left;border-collapse:collapse;font-size:.92em;font-variant-numeric:tabular-nums}
 td,th{border-bottom:1px solid #cdd6d8;vertical-align:top;padding:.45em}tr{break-inside:avoid}th{background:#edf3e6}
 @media(max-width:600px){table{font-size:.77em}td,th{padding:.3em}}@media print{body{padding:0;font-size:10pt}}</style>
-<header><h1>RowForm · Technikanalyse</h1><b>${escape(name)} · ${precise(duration)} · ${strokes.length} ${strokes.length===1?'Schlag':'Schläge'}</b></header>
-<p>Analysierte Abschnitte<br>${sections}</p>
-${medianRatio==null?'':'<p>Durchzug zu Erholung im Median <b>1 zu '+decimal(medianRatio)+'</b></p>'}
-<h2 style="color:#964000">Wiederkehrende Fehler</h2>${list(faults,strokes.length<2?'Zu wenige Schläge für Wiederholungen.':'Keine wiederkehrenden Fehler gemessen.')}
-<h2 style="color:#367017">Das läuft gut</h2>${list(strengths,'Keine ausreichend belegte Stärke.')}
-<h2>Alle Technikmerkmale</h2><p>Gezählt werden nur auswertbare Schläge. Ein Fehler gilt ab zwei Schlägen als wiederkehrend. Eine Stärke setzt mindestens 80 % im Zielbereich und Messwerte für mindestens drei und mindestens die Hälfte der Schläge voraus.</p>
-<table><thead><tr><th>Phase</th><th>Merkmal</th><th>Im Ziel</th><th>Abweichungen und Hinweise</th></tr></thead><tbody>${checks}</tbody></table>
-<h2>Schläge im Originalvideo</h2>${details?'<table><thead><tr><th>Nr.</th><th>Auslage</th><th>Messbar</th><th>Zeit und Befund</th></tr></thead><tbody>'+details+'</tbody></table>':'Kein vollständiger Schlag erkannt.'}
-<p>Alle Zeitmarken beziehen sich auf das Original. Winkel und Gelenkpositionen sind Schätzungen aus der Seitenansicht.</p></html>`
+<header><h1>${tr("RowForm · Technikanalyse")}</h1><b>${escape(name)} · ${precise(duration)} · ${strokes.length} ${strokes.length===1?tr('Schlag'):tr('Schläge')}</b></header>
+<p>${tr("Analysierte Abschnitte")}<br>${sections}</p>
+${medianRatio==null?'':`<p>${tr("Durchzug zu Erholung im Median")} <b>${tr("1 zu")} `+decimal(medianRatio)+'</b></p>'}
+<h2 style="color:#964000">${tr("Wiederkehrende Fehler")}</h2>${list(faults,strokes.length<2?tr('Zu wenige Schläge für Wiederholungen.'):tr('Keine wiederkehrenden Fehler gemessen.'))}
+<h2 style="color:#367017">${tr("Das läuft gut")}</h2>${list(strengths,tr('Keine ausreichend belegte Stärke.'))}
+<h2>${tr("Alle Technikmerkmale")}</h2><p>${tr("Gezählt werden nur auswertbare Schläge. Ein Fehler gilt ab zwei Schlägen als wiederkehrend. Eine Stärke setzt mindestens 80 % im Zielbereich und Messwerte für mindestens drei und mindestens die Hälfte der Schläge voraus.")}</p>
+<table><thead><tr><th>Phase</th><th>${tr("Merkmal")}</th><th>${tr("Im Ziel")}</th><th>${tr("Abweichungen und Hinweise")}</th></tr></thead><tbody>${checks}</tbody></table>
+<h2>${tr("Schläge im Originalvideo")}</h2>${details?`<table><thead><tr><th>${tr("Nr.")}</th><th>${tr("Auslage")}</th><th>${tr("Messbar")}</th><th>${tr("Zeit und Befund")}</th></tr></thead><tbody>`+details+'</tbody></table>':tr('Kein vollständiger Schlag erkannt.')}
+<p>${tr("Alle Zeitmarken beziehen sich auf das Original. Winkel und Gelenkpositionen sind Schätzungen aus der Seitenansicht.")}</p></html>`
 }
 
 export const canRenderFrames=()=>!!(globalThis.VideoEncoder&&globalThis.VideoFrame)
@@ -89,7 +90,7 @@ async function exportMP4({url,canvas,signal,paint,plan}){
    if(err)reject(err)
    else resolve()
   }
-  const fail=()=>finish(Error('Videobild fehlt'))
+  const fail=()=>finish(Error(tr('Videobild fehlt')))
   const timeout=setTimeout(fail,15000)
   input['on'+event]=()=>finish()
   input.onerror=fail
@@ -130,7 +131,7 @@ export async function encodeMovie(options){
   canvas.before(input)
   recorder=new MediaRecorder(stream,{mimeType:format,videoBitsPerSecond:4000000})
   await new Promise((resolve,reject)=>{
-   const fail=()=>reject(Error('Videoexport fehlgeschlagen. Bitte erneut versuchen.'))
+   const fail=()=>reject(Error(tr('Videoexport fehlgeschlagen. Bitte erneut versuchen.')))
    signal.onabort=()=>reject(signal.reason)
    input.onerror=recorder.onerror=fail
    recorder.ondataavailable=e=>{if(e.data.size)pieces.push(e.data)}

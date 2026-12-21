@@ -1,3 +1,4 @@
+import {tr,decimalMark} from './language.js'
 // A Safari WebContent crash occurred inside JavaScriptCore's async iterator
 // optimizer during a scan. Keep WebKit off the async generator pipeline.
 export function useDecoder(browser,available){
@@ -12,21 +13,21 @@ export async function openDecoder(file,duration){
  const input=new Input({source:new BlobSource(file),formats:[MP4,QTFF,WEBM,MATROSKA]})
  try{
   const track=await input.getPrimaryVideoTrack()
-  if(!track||!await track.canDecode())throw Error('Keine direkte Videodekodierung')
+  if(!track||!await track.canDecode())throw Error(tr('Keine direkte Videodekodierung'))
   const sink=new VideoSampleSink(track)
   // Reuse the container index, but let the decoder seek to each new window.
   async function* samples([start,end]){
    const times=Array.from({length:end-start},(_,i)=>Math.min((start+i)/10+.0005,duration-.000001))
    let tick=start
    for await(const sample of sink.samplesAtTimestamps(times)){
-    if(!sample)throw Error('Videobild fehlt')
+    if(!sample)throw Error(tr('Videobild fehlt'))
     try{
-     if(Math.abs(sample.timestamp-tick/10)>.12)throw Error('Zeitstempel weicht ab')
+     if(Math.abs(sample.timestamp-tick/10)>.12)throw Error(tr('Zeitstempel weicht ab'))
      yield sample
      tick++
     }finally{sample.close()}
    }
-   if(tick!==end)throw Error('Video unvollständig dekodiert')
+   if(tick!==end)throw Error(tr('Video unvollständig dekodiert'))
   }
   return {samples,close:()=>input.dispose()}
  }catch(e){input.dispose();throw e}
@@ -45,7 +46,7 @@ function grid({data,width,height}){
 }
 export class StalledScan extends Error{
  constructor(t){
-  super('Ab '+t.toFixed(1).replace('.',',')+' s blieben Bild oder Gelenkpunkte stehen.')
+  super(tr('Ab ')+t.toFixed(1).replace('.',decimalMark)+tr(' s blieben Bild oder Gelenkpunkte stehen.'))
   this.t=t
  }
 }
@@ -66,13 +67,13 @@ export function scanGuard(){
  }
 }
 export function scanWarning(frames,duration,count){
- const length=duration.toFixed(1).replace('.',',')+' s Video'
- if(!count)return length+' · Kein vollständiger Durchzug erkannt. Prüfe, ob Hände, Beine und Kopf von der Seite sichtbar sind.'
+ const length=duration.toFixed(1).replace('.',decimalMark)+tr(' s Video')
+ if(!count)return length+tr(' · Kein vollständiger Durchzug erkannt. Prüfe, ob Hände, Beine und Kopf von der Seite sichtbar sind.')
  let gap=0
  for(const f of frames){
   gap=f.stroke==null?gap+1:0
   if(gap>=100||duration>=12&&count===1)
-   return length+' · '+(count===1?'Nur ein Schlag erkannt.':'Längere Abschnitte ohne erkannten Schlag.')+' Die Auswertung gilt nur für die erkannten Schläge.'
+   return length+' · '+(count===1?tr('Nur ein Schlag erkannt.'):tr('Längere Abschnitte ohne erkannten Schlag.'))+tr(' Die Auswertung gilt nur für die erkannten Schläge.')
  }
  return ''
 }

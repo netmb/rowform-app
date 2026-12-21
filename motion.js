@@ -1,8 +1,11 @@
+import {tr,onLanguage} from './language.js'
 import {handOffset} from './knees.js'
 import {checkSlide} from './slide.js'
 import {recovery} from './recovery.js'
 import {catchMargins,swingLevel,hiddenArm,hiddenLeg} from './timing.js'
-export const phases=['Auslage','Durchzug','Endzug','Vorrollen']
+const labels=['Auslage','Durchzug','Endzug','Vorrollen']
+export let phases=labels.map(tr)
+onLanguage(()=>{phases=labels.map(tr)})
 export const samples=[
  [[383,83],[405,143],[306,194],[210,229],[522,296],[388,231],[402,362]],
  [[613,59],[622,128],[519,178],[424,206],[611,299],[472,239],[377,357]],
@@ -111,18 +114,18 @@ export function checks(f){
  const {phase:p,body,dir,shin,knee,arm}=f
  const forward=dir===-1?'11':'1',back=dir===-1?'1':'11'
  const between=(v,l,h)=>v>=l&&v<=h
- const tiltLabel=p===0?'Ziel '+forward+' Uhr · '+(body>=0?'Vorlage':'Rücklage'):p===2?'Ziel '+back+' Uhr · '+(body>=0?'Vorlage':'Rücklage'):body>=0?'Vorlage':'Rücklage'
+ const tiltLabel=p===0?tr('Ziel ')+forward+tr(' Uhr · ')+(body>=0?tr('Vorlage'):tr('Rücklage')):p===2?tr('Ziel ')+back+tr(' Uhr · ')+(body>=0?tr('Vorlage'):tr('Rücklage')):body>=0?tr('Vorlage'):tr('Rücklage')
  const {short,over,bent}=catchMargins(f)
  const rows=[
- ['Oberkörper',tiltLabel,Math.abs(body),p===0?between(body,15,35):p===2?between(body,-35,-10):null],
- ['Schienbein',p===0?'Nahezu senkrecht':shin>0?'Vor der Senkrechten':'Zur Senkrechten',Math.abs(shin),p===0?short<=0&&over<=0:null],
- ['Armwinkel',p===0?'Arme lang · ab 160°':p===2?'Griff zum Körper':'Am Ellenbogen',arm,p===0?bent<=0:p===2?arm<105:null],
- ['Kniewinkel',p===0?'Kompression':p===2?'Beine gestreckt':'Am Kniegelenk',knee,p===2?knee>=155:null]
+ [tr('Oberkörper'),tiltLabel,Math.abs(body),p===0?between(body,15,35):p===2?between(body,-35,-10):null],
+ [tr('Schienbein'),p===0?tr('Nahezu senkrecht'):shin>0?tr('Vor der Senkrechten'):tr('Zur Senkrechten'),Math.abs(shin),p===0?short<=0&&over<=0:null],
+ [tr('Armwinkel'),p===0?tr('Arme lang · ab 160°'):p===2?tr('Griff zum Körper'):tr('Am Ellenbogen'),arm,p===0?bent<=0:p===2?arm<105:null],
+ [tr('Kniewinkel'),p===0?tr('Kompression'):p===2?tr('Beine gestreckt'):tr('Am Kniegelenk'),knee,p===2?knee>=155:null]
  ]
- if(hiddenArm(f))rows[2].splice(1,3,'Ellenbogen verdeckt',null,null)
+ if(hiddenArm(f))rows[2].splice(1,3,tr('Ellenbogen verdeckt'),null,null)
  if(hiddenLeg(f))for(const i of [1,3]){
-  rows[i][1]='Schätzung · verdeckt';rows[i][3]=null
+  rows[i][1]=tr('Schätzung · verdeckt');rows[i][3]=null
  }
- if(f.uncertain)for(const i of [1,3])rows[i].splice(1,3,'Punkt unsicher',null,null)
+ if(f.uncertain)for(const i of [1,3])rows[i].splice(1,3,tr('Punkt unsicher'),null,null)
  return rows
 }

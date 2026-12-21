@@ -14,6 +14,7 @@
 <body>
 <header><div class="wrap bar">
 <div class="brand"><img src="mark.svg" alt="">RowForm</div>
+<select id="language" aria-label="Sprache" title="Deutsch / English" autocomplete="off"><option value="de" lang="de">DE</option><option value="en" lang="en">EN</option></select>
 <button id="appMenu" class="plain" aria-haspopup="dialog" aria-label="App installieren und Offline-Status prüfen">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 10H3v11h18V10h-2M12 15V3m-5 5 5-5 5 5"/></svg><span id="appLabel">App installieren</span><span id="appState"></span></button>
 <button id="connect"><i data-i="bluetooth"></i><span>PM5 verbinden</span></button>
@@ -74,8 +75,8 @@
 <div id="tip"></div><div id="rows"></div>
 </section>
 </div>
-<section class="panel performance">
-<div class="bar"><i data-i="wave"></i><h2>Kraftkurve</h2><span id="pmSource" class="tag">Demodaten</span><button class="plain info" id="pmHelp" aria-label="Kraftkurve erklären"><i data-i="info"></i></button></div>
+<section id="performance" class="panel performance" hidden>
+<div class="bar"><i data-i="wave"></i><h2>Kraftkurve</h2><span id="pmSource" class="tag"></span><button class="plain info" id="pmHelp" aria-label="Kraftkurve erklären"><i data-i="info"></i></button></div>
 <div class="lower"><div class="chart"><div id="graph"></div><div id="insight"></div></div><div id="stats"></div></div>
 </section>
 <footer class="bar"><i data-i="shield"></i>Videos werden lokal im Browser verarbeitet.<button class="plain" id="guide">Aufnahmehilfe</button></footer>
@@ -112,7 +113,7 @@
 <dialog id="modal"><div class="bar"><h2 id="modalTitle"></h2><button class="plain" id="close" aria-label="Schließen"><i data-i="close"></i></button></div><div id="content"></div></dialog>
 <dialog id="rec" aria-labelledby="liveTitle">
 <div class="bar coachBar"><h2 id="liveTitle">Live-Coach</h2>
-<select id="speaker" aria-label="Stimme" title="Tiny Kartoffel · Stimme wählen"><option value="f01">Klar · F01</option><option value="s07">Studio · S07</option><option value="m10">Tief · M10</option></select>
+<select id="speaker" aria-label="Stimme" title="Tiny Kartoffel · Stimme wählen"></select>
 <select id="voice" aria-label="Sprachhinweise" title="Sprachhinweise"><option value="2">Ton · bei Wiederholung</option><option value="1">Ton · bei jedem Fehler</option><option value="0">Ton aus</option></select>
 <button id="soundTest" title="Sprachhinweis testen">Probehören</button>
 <button id="focus" aria-pressed="false">Fokus</button>

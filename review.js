@@ -1,3 +1,4 @@
+import {tr} from './language.js'
 import {slideCue} from './slide.js'
 import {recoveryCues,recoveryIssues} from './recovery.js'
 import {hiddenArm,hiddenLeg} from './timing.js'
@@ -24,7 +25,7 @@ export function findings(f,levels=severity(f)){
  const p=f.phase,items=[]
  function add(row,key,level){
   if(!level)return
-  const [title,cue,action]=hints[key]
+  const [title,cue,action]=hints[key].map(tr)
   items.push({row,key,level,title,cue,action})
  }
  if(p===0){
@@ -43,10 +44,10 @@ export function findings(f,levels=severity(f)){
 }
 
 export function recoveryFinding(key,r){
- const [,title,action]=recoveryCues[key]
- if(key==='earlyKnees')return {key,title,action,level:r.kneeLevel,cue:'Erst Hände vor',row:3}
+ const [,title,action]=recoveryCues[key].map(tr)
+ if(key==='earlyKnees')return {key,title,action,level:r.kneeLevel,cue:tr('Erst Hände vor'),row:3}
  const level=key==='rush'?(r.speed>=1.9?2:1):(r.ratio<r.minimum-.35?2:1)
- return {key,title,action,level,cue:key==='rush'?'Gleichmäßig anrollen':'Mehr Zeit zum Vorrollen'}
+ return {key,title,action,level,cue:tr(key==='rush'?'Gleichmäßig anrollen':'Mehr Zeit zum Vorrollen')}
 }
 export function feedback(f,stroke,demo=false){
  const issues=findings(f),r=stroke?.recovery
@@ -68,7 +69,7 @@ const criteria=[
 // Sample the two reversals once. For timing, examine the whole drive,
 // counting even a sustained deviation only once per stroke.
 export function videoReport(frames,strokes){
- const rows=criteria.map(([phase,row,label])=>({phase,row,label,good:[],misses:new Map(),total:0}))
+ const rows=criteria.map(([phase,row,label])=>({phase,row,label:tr(label),good:[],misses:new Map(),total:0}))
  const byTime=new Map(frames.map(f=>[f.t,f]))
  const drives=strokes.map(()=>[])
  for(const f of frames)if(f.points&&f.phase===1)drives[f.stroke]?.push(f)

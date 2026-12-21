@@ -1,5 +1,9 @@
 import {cues} from './coach.js'
-export const speakers=['f01','s07','m10']
+export const voices={
+ de:{f01:'Klar · F01',s07:'Studio · S07',m10:'Tief · M10'},
+ en:{heart:'Heart · US',emma:'Emma · UK',michael:'Michael · US'}
+}
+export const speakers=Object.values(voices).flatMap(group=>Object.keys(group))
 export const clips=['arms','start','repeat','each',...Object.keys(cues).filter(k=>k!=='arms')]
 
 // Use one AudioContext for the session. Decode only the selected voice.

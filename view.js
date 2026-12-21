@@ -1,3 +1,4 @@
+import {tr,decimalMark} from './language.js'
 import {ratioText,rhythmText,speedText,decimal} from './recovery.js'
 import {hiddenArm,hiddenLeg} from './timing.js'
 import {feedback} from './review.js'
@@ -37,7 +38,7 @@ const manual=[
 export function showChecks(f,demo,stroke,marks=[]){
  const has=!!f?.points,p=f?.phase
  const {issues,r,rolling,key,primary}=feedback(f,stroke,demo)
- const rows=has?checks(f):['Oberkörper','Schienbein','Armwinkel','Kniewinkel'].map(k=>[k,'Keine Messung',null,null])
+ const rows=has?checks(f):[tr('Oberkörper'),tr('Schienbein'),tr('Armwinkel'),tr('Kniewinkel')].map(k=>[k,tr('Keine Messung'),null,null])
  for(const {row,title} of issues){
   rows[row][1]=title
   rows[row][3]=false
@@ -46,21 +47,21 @@ export function showChecks(f,demo,stroke,marks=[]){
   const level=issues.find(a=>a.row===i)?.level
   const tone=level===2?'severe':level?'mild':''
   const state=status==null?'neutral':status?'ok':'warn '+tone
-  return '<div class="metric '+tone+'">'+art[i]+'<div>'+name+'<small>'+label+'</small></div><b>'+(v==null?'–':Math.round(v)+'°')+'</b><span title="'+(status==null?'Ohne Bewertung':status?'Im Richtbereich':label)+'" class="'+state+'">'+icon(status==null?'minus':status?'check':'warn')+'</span></div>'
+  return '<div class="metric '+tone+'">'+art[i]+'<div>'+name+'<small>'+label+'</small></div><b>'+(v==null?'–':Math.round(v)+'°')+'</b><span title="'+(status==null?tr('Ohne Bewertung'):status?tr('Im Richtbereich'):label)+'" class="'+state+'">'+icon(status==null?'minus':status?'check':'warn')+'</span></div>'
  }).join('')
- let title='Technikhinweis',advice='Rücken lang halten.',detail=''
+ let title=tr('Technikhinweis'),advice=tr('Rücken lang halten.'),detail=''
  if(rolling){
-  title=primary?.title??(r?'Rhythmus':'Erholung nicht auswertbar')
-  advice=primary?.action??(r?rhythmText(r):'Durchzug und nächste Auslage müssen sichtbar sein.')
+  title=primary?.title??(r?tr('Rhythmus'):tr('Erholung nicht auswertbar'))
+  advice=primary?.action??(r?rhythmText(r):tr('Durchzug und nächste Auslage müssen sichtbar sein.'))
   if(r){
-   const ratio=r.shortRecovery&&key!=='shortRecovery'?'Erholung zu kurz':'Zug / Erholung'
-   const speed=r.rush&&key!=='rush'?'Sitz wird zu schnell':r.speed==null?'Sitztempo':'Sitztempo am Ende'
+   const ratio=r.shortRecovery&&key!=='shortRecovery'?tr('Erholung zu kurz'):tr('Zug / Erholung')
+   const speed=r.rush&&key!=='rush'?tr('Sitz wird zu schnell'):r.speed==null?tr('Sitztempo'):tr('Sitztempo am Ende')
    detail='<span class="timingLine '+(r.shortRecovery?'miss':'')+'">'+ratio+'<b>'+ratioText(r)+'</b></span>'+
     '<span class="timingLine '+(r.rush?'miss':'')+'">'+speed+'<b>'+speedText(r)+'</b></span>'
-   if(key==='earlyKnees')detail='Die Hand ist noch hinter dem Knie.'+(r.shortRecovery?' Auch die Erholung ist kurz.':'')
+   if(key==='earlyKnees')detail=tr('Die Hand ist noch hinter dem Knie.')+(r.shortRecovery?tr(' Auch die Erholung ist kurz.'):'')
    else{
     if(primary)detail+=rhythmText(r)+'<br>'
-    detail+='Hinweis unter 1 : '+decimal(r.minimum)+' bei '+Math.round(r.rate)+' S/min'
+    detail+=tr('Hinweis unter 1 : ')+decimal(r.minimum)+tr(' bei ')+Math.round(r.rate)+tr(' S/min')
    }
   }
  }else if(primary){
@@ -70,22 +71,23 @@ export function showChecks(f,demo,stroke,marks=[]){
    const angle=Math.abs(f.body)
    const value=Math.round(angle)
    const limit=p===0?'15–35°':'10–35°'
-   const actual=f.body<0?'Rücklage':'Vorlage'
-   const goal=p===0?'Vorlage':'Rücklage'
+   const actual=f.body<0?tr('Rücklage'):tr('Vorlage')
+   const goal=p===0?tr('Vorlage'):tr('Rücklage')
    const roundedBoundary=[10,15,35].includes(value)&&value!==angle
-   detail=(roundedBoundary?angle.toFixed(1).replace('.',','):value)+'° '+actual+' · Ziel '+limit+(actual===goal?'':' '+goal)
-  }else if(primary.key==='swing')detail='Beine noch gebeugt'
-  else if(primary.key==='slide')detail='Shooting the Slide · Hände und Schultern bleiben zurück.'
- }else if(!has)advice='Gelenke nicht sichtbar. Kameraposition prüfen.'
- else if(p==null)advice='Keine Schlagphase erkannt.'
- else if(f.uncertain||hiddenLeg(f))advice='Beinpunkte prüfen oder korrigieren.'
- else if(demo){title='Sichtprüfung';advice=manual[p]}
- else if(p===3)advice='Hände vor, Oberkörper vor, dann anrollen.'
- else if(p===1)advice='Erst Beine, dann Oberkörper, dann Arme.'
- else{title=phases[p];advice='Bewertete Winkel im Zielbereich.'}
+   detail=(roundedBoundary?angle.toFixed(1).replace('.',decimalMark):value)+'° '+actual+tr(' · Ziel ')+limit+(actual===goal?'':' '+goal)
+  }else if(primary.key==='swing')detail=tr('Beine noch gebeugt')
+  else if(primary.key==='slide')detail=tr('Shooting the Slide · Hände und Schultern bleiben zurück.')
+ }else if(!has)advice=tr('Gelenke nicht sichtbar. Kameraposition prüfen.')
+ else if(p==null)advice=tr('Keine Schlagphase erkannt.')
+ else if(f.uncertain||hiddenLeg(f))advice=tr('Beinpunkte prüfen oder korrigieren.')
+ else if(demo){title=tr('Sichtprüfung');advice=tr(manual[p])}
+ else if(p===3)advice=tr('Hände vor, Oberkörper vor, dann anrollen.')
+ else if(p===1)advice=tr('Erst Beine, dann Oberkörper, dann Arme.')
+ else{title=phases[p];advice=tr('Bewertete Winkel im Zielbereich.')}
  $('tip').className=primary?(primary.level===2?'severe':'mild'):''
  $('tip').innerHTML='<strong>'+icon(primary?'warn':'bulb')+title+'</strong>'+advice+(detail?'<small>'+detail+'</small>':'')
  Array.from($('phases').children).forEach((el,i)=>{
+  if(el.lastChild.nodeValue!==phases[i])el.lastChild.nodeValue=phases[i]
   el.classList.toggle('selected',p===i)
   el.setAttribute('aria-pressed',String(p===i))
   el.disabled=!demo&&stroke?.times[i]==null
@@ -100,12 +102,12 @@ export function showChecks(f,demo,stroke,marks=[]){
 export function showReport(report,count,jump){
  $('report').hidden=!count
  if(!count)return
- $('reportCount').textContent=count+(count===1?' Schlag':' Schläge')
+ $('reportCount').textContent=count+tr(count===1?' Schlag':' Schläge')
  function link({label,times,total,phase,action,context=phases[phase]}){
   const button=document.createElement('button')
   button.className='result'
-  button.innerHTML='<span>'+label+' <small>· '+context+'</small></span><b>'+times.length+' von '+total+'</b>'+icon('play')
-  button.title=(action?action+' ':'')+'Zum Beispiel im Video'
+  button.innerHTML='<span>'+label+' <small>· '+context+'</small></span><b>'+times.length+tr(' von ')+total+'</b>'+icon('play')
+  button.title=(action?action+' ':'')+tr('Zum Beispiel im Video')
   let pos=0
   button.onclick=()=>jump(times[pos++%times.length])
   return button
@@ -116,8 +118,8 @@ export function showReport(report,count,jump){
   if(!items.length)container.textContent=fallback
  }
  const formFaults=report.faults.filter(a=>a.phase!==3&&a.row!=='slide'),formStrengths=report.strengths.filter(a=>a.phase!==3&&a.row!=='slide')
- fill('faults',formFaults,count<2?'Für Wiederholungen braucht es mehrere Schläge.':'Keine weiteren wiederholten Fehler.')
- fill('strengths',formStrengths,count<3?'Ab drei auswertbaren Schlägen.':'Noch keine verlässliche Stärke bei Haltung und Zug.')
+ fill('faults',formFaults,count<2?tr('Für Wiederholungen braucht es mehrere Schläge.'):tr('Keine weiteren wiederholten Fehler.'))
+ fill('strengths',formStrengths,count<3?tr('Ab drei auswertbaren Schlägen.'):tr('Noch keine verlässliche Stärke bei Haltung und Zug.'))
  const slide=report.rows.find(e=>e.row==='slide')
  const hit=slide.misses.get('slide')
  if(slide.total){
@@ -125,32 +127,32 @@ export function showReport(report,count,jump){
    context:'Shooting the Slide',action:hit?.action})
   button.classList.toggle('miss',!!hit)
   $('slideReport').replaceChildren(button)
- }else $('slideReport').textContent='Shooting the Slide · nicht auswertbar'
- $('rhythmTitle').textContent='Vorrollen'+(report.medianRatio==null?'':' · Zug / Erholung im Median 1 : '+decimal(report.medianRatio))
+ }else $('slideReport').textContent=tr('Shooting the Slide · nicht auswertbar')
+ $('rhythmTitle').textContent=tr('Vorrollen')+(report.medianRatio==null?'':tr(' · Zug / Erholung im Median 1 : ')+decimal(report.medianRatio))
  const rhythm=$('rhythmReport')
  rhythm.replaceChildren()
  for(const {row,label,total,good,misses} of report.rows.filter(e=>e.phase===3)){
   const hit=misses.get(row)
-  const name=row==='earlyKnees'?'Hände und Knie':row==='rush'?'Sitztempo':'Erholung'
+  const name=row==='earlyKnees'?tr('Hände und Knie'):row==='rush'?tr('Sitztempo'):tr('Erholung')
   if(!total){
    const text=document.createElement('span')
-   text.textContent=name+' · nicht messbar'
+   text.textContent=name+tr(' · nicht messbar')
    rhythm.append(text)
    continue
   }
-  const context=row==='earlyKnees'&&total<count?(count-total)+' unklar':'Vorrollen'
-  const button=link({label:hit?.title??(row==='rush'?'Sitztempo unauffällig':label),phase:3,context,
+  const context=row==='earlyKnees'&&total<count?(count-total)+tr(' unklar'):tr('Vorrollen')
+  const button=link({label:hit?.title??(row==='rush'?tr('Sitztempo unauffällig'):label),phase:3,context,
    times:hit?.times??good,total,action:hit?.action})
   button.classList.toggle('miss',!!hit)
   if(row==='earlyKnees'){
    button.classList.add('kneeOrder')
-   if(total<count)button.querySelector('b').textContent=(hit?.times??good).length+' von '+total+' messbaren Schlägen'
+   if(total<count)button.querySelector('b').textContent=(hit?.times??good).length+tr(' von ')+total+tr(' messbaren Schlägen')
   }
   rhythm.append(button)
  }
- $('more').querySelector('summary').textContent='Alle Ergebnisse'+(formFaults.length>2?' · '+(formFaults.length-2)+' weitere Fehlermuster':'')
+ $('more').querySelector('summary').textContent=tr('Alle Ergebnisse')+(formFaults.length>2?' · '+(formFaults.length-2)+tr(' weitere Fehlermuster'):'')
  const details=$('breakdown')
- details.innerHTML='<p>Wähle eine Zeile für das nächste Videobeispiel. Pro Merkmal zählen nur auswertbare Schläge. Zwei Treffer gelten als Wiederholung. Eine Stärke erfordert 80 % im Zielbereich und Messwerte für mindestens drei und mindestens die Hälfte aller Schläge.</p>'
+ details.innerHTML=`<p>${tr("Wähle eine Zeile für das nächste Videobeispiel. Pro Merkmal zählen nur auswertbare Schläge. Zwei Treffer gelten als Wiederholung. Eine Stärke erfordert 80 % im Zielbereich und Messwerte für mindestens drei und mindestens die Hälfte aller Schläge.")}</p>`
  for(const {phase,label,good,misses,total} of report.rows){
   const group=document.createElement('div')
   if(good.length)group.append(link({phase,label,times:good,total}))
@@ -159,7 +161,7 @@ export function showReport(report,count,jump){
    button.classList.add('miss')
    group.append(button)
   }
-  if(!total)group.textContent=phases[phase]+' · '+label+' – nicht auswertbar'
+  if(!total)group.textContent=phases[phase]+' · '+label+tr(' – nicht auswertbar')
   details.append(group)
  }
 }
@@ -244,11 +246,11 @@ export function graph(data,label){
   const points=curve.map((v,i)=>[40+530*i/(curve.length-1),128-v/max*116])
   const path='M'+points.map(pair=>pair.join(',')).join(' L')
   const [x,y]=points[curve.indexOf(max)]
-  $('graph').innerHTML='<svg viewBox="0 0 590 160" font-size="13" fill="#a4a9af"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#baff48" stop-opacity=".28"/><stop offset="1" stop-color="#baff48" stop-opacity=".01"/></linearGradient></defs>'+[0,50,100].map(v=>'<text x="0" y="'+(132-v*1.16)+'">'+v+'%</text><path d="M40 '+(128-v*1.16)+'h530" stroke="#42474b" stroke-dasharray="4 5"/>').join('')+'<path fill="url(#fade)" d="'+path+' L570 128H40Z"/><path d="'+path+'" stroke="'+lime+'" stroke-width="3" stroke-linejoin="round" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="5" stroke="#151a10" stroke-width="2" fill="'+lime+'"/><text x="40" y="152">Zugbeginn</text><text x="570" y="152" text-anchor="end">Zugende</text></svg>'
- }else $('graph').textContent=label==='Video'?'Für eine Kraftkurve verbinde den PM5 vor der Kameraaufnahme.':label.includes('ohne Kurve')?'Dieser PM5 liefert keine Kraftkurve.':'Noch keine Kraftkurve empfangen.'
+  $('graph').innerHTML='<svg viewBox="0 0 590 160" font-size="13" fill="#a4a9af"><defs><linearGradient id="fade" x2="0" y2="1"><stop stop-color="#baff48" stop-opacity=".28"/><stop offset="1" stop-color="#baff48" stop-opacity=".01"/></linearGradient></defs>'+[0,50,100].map(v=>'<text x="0" y="'+(132-v*1.16)+'">'+v+'%</text><path d="M40 '+(128-v*1.16)+'h530" stroke="#42474b" stroke-dasharray="4 5"/>').join('')+'<path fill="url(#fade)" d="'+path+' L570 128H40Z"/><path d="'+path+'" stroke="'+lime+'" stroke-width="3" stroke-linejoin="round" fill="none"/><circle cx="'+x+'" cy="'+y+'" r="5" stroke="#151a10" stroke-width="2" fill="'+lime+`"/><text x="40" y="152">${tr("Zugbeginn")}</text><text x="570" y="152" text-anchor="end">${tr("Zugende")}</text></svg>`
+ }else $('graph').textContent=label==='Video'?tr('Für eine Kraftkurve verbinde den PM5 vor der Kameraaufnahme.'):label.includes(tr('ohne Kurve'))?tr('Dieser PM5 liefert keine Kraftkurve.'):tr('Noch keine Kraftkurve empfangen.')
  $('insight').textContent=max?summary(curve):''
- const split=pace?Math.floor(pace/60)+':'+(pace%60).toFixed(1).padStart(4,'0').replace('.',','):null
- $('stats').innerHTML=[['Schlagfrequenz',rate,'S/min'],['Pace',split,'/500 m'],['Leistung',watts,'W'],['Spitzenkraft',peak,'N'],['Zuglänge',length?.toFixed(2),'m'],['Durchzug',drive?.toFixed(2),'s']].map(([name,value,unit])=>'<div><small>'+name+'</small><b>'+(value==null?'–':String(value).replace('.',','))+' <em>'+unit+'</em></b></div>').join('')
+ const split=pace?Math.floor(pace/60)+':'+(pace%60).toFixed(1).padStart(4,'0').replace('.',decimalMark):null
+ $('stats').innerHTML=[[tr('Schlagfrequenz'),rate,tr('S/min')],['Pace',split,'/500 m'],[tr('Leistung'),watts,'W'],[tr('Spitzenkraft'),peak,'N'],[tr('Zuglänge'),length?.toFixed(2),'m'],[tr('Durchzug'),drive?.toFixed(2),'s']].map(([name,value,unit])=>'<div><small>'+name+'</small><b>'+(value==null?'–':String(value).replace('.',decimalMark))+' <em>'+unit+'</em></b></div>').join('')
 }
 
 // Burn the same primary instruction as the player into the video, without controls.
@@ -256,7 +258,7 @@ export function drawMovie(canvas,source,f,stroke,t){
  draw(source,f,false,true,canvas)
  const ctx=canvas.getContext('2d')
  const issue=feedback(f,stroke).primary
- const label=issue?.cue??(!f?'Nicht analysiert':!f.points?'Keine Messung':f.uncertain?'Beinwinkel unsicher':f.overlap?'Knie verdeckt':null)
+ const label=issue?.cue??(!f?tr('Nicht analysiert'):!f.points?tr('Keine Messung'):f.uncertain?tr('Beinwinkel unsicher'):f.overlap?tr('Knie verdeckt'):null)
  function badge(text,y,color,size){
   ctx.textAlign='left'
   ctx.font='700 '+size+'px Inter, sans-serif'
@@ -268,5 +270,5 @@ export function drawMovie(canvas,source,f,stroke,t){
   ctx.fillText(text,32,y+size+5)
  }
  if(label)badge(label,18,issue?(issue.level===2?'#ff8089':'#ffcf32'):'#fff',22)
- badge((stroke?'Schlag '+(f.stroke+1)+' · '+phases[f.phase]+' · ':'')+t,417,'#fff',14)
+ badge((stroke?tr('Schlag ')+(f.stroke+1)+' · '+phases[f.phase]+' · ':'')+t,417,'#fff',14)
 }
