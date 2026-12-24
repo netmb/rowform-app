@@ -8,7 +8,7 @@ export function precise(t){
  return (seconds>=3600?Math.floor(seconds/3600)+':'+pad(Math.floor(seconds/60)%60):Math.floor(seconds/60))+':'+pad(seconds%60)+decimalMark+ticks%10
 }
 
-const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')
 export function reportHTML({name,duration,ranges,strokes,byTick,report}){
  const {faults,strengths,rows,medianRatio}=report
  const sections=ranges.map(([a,b])=>precise(a/10)+' – '+precise(Math.min(duration,b/10))).join(' · ')
@@ -30,7 +30,7 @@ export function reportHTML({name,duration,ranges,strokes,byTick,report}){
   (total?good.length+tr(' von ')+total:'–')+'</td><td>'+([...misses.values()].map(({title,times,action})=>title+' ('+times.length+') · '+action).join('<br>')||(total?'–':tr('Nicht messbar')))+'</td></tr>').join('')
  const details=strokes.map((s,i)=>'<tr><td>'+(i+1)+'</td><td>'+precise(s.times[0])+'</td><td>'+measured[i]+' / '+rows.length+'</td><td>'+
   (notes[i].sort((a,b)=>a.t-b.t).map(({title,t})=>precise(t)+' · '+title).join('<br>')||(measured[i]?tr('Keine Auffälligkeit gemessen'):tr('Keine Messung')))+'</td></tr>').join('')
- return `<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ return `<!doctype html><html lang="${language}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"><meta name="referrer" content="no-referrer">
 <title>${tr("RowForm · Analysebericht")}</title><style>
 body{max-width:900px;margin:auto;padding:4%;font:16px/1.5 system-ui;color:#192329;overflow-wrap:anywhere}
 header{border-top:6px solid #89bc31}h1{margin:.5em 0 0;letter-spacing:-.04em}h2{font-size:1.2em;margin-bottom:.3em;break-after:avoid}

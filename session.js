@@ -10,18 +10,24 @@ export function rememberPosition(t){
 }
 const fields=['t','points','sideIndex','handOffset','hipConfidence','shoulderConfidence',
  'legConfidence','thighConfidence','wristConfidence','uncertain','overlap','edited','manual']
-function pack(f){
+function pack(f,allowOriginal=true){
  const data=Object.fromEntries(fields.map(k=>[k,f[k]]))
- if(f.original)data.original=pack(f.original)
+ if(allowOriginal&&f.original)data.original=pack(f.original,false)
  return data
 }
-function unpack(data){
- const f=pack(data)
+function unpack(data,allowOriginal=true){
+ if(!data||typeof data!=='object')throw Error('Frame')
+ const f=pack(data,false)
  if(f.points){
-  if(f.points.length!==7||!f.points.every(p=>p.length===2&&p.every(Number.isFinite)))throw Error('Pose')
+  if(!Array.isArray(f.points)||f.points.length!==7||!f.points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)))throw Error('Pose')
   Object.assign(f,measure(f.points))
  }
- if(f.original)f.original=unpack(f.original)
+ if(f.edited!=null&&(!Array.isArray(f.edited)||f.edited.length>7||!f.edited.every(n=>Number.isInteger(n)&&n>=0&&n<7)))throw Error('Edited')
+ if(f.handOffset!=null&&(!Array.isArray(f.handOffset)||f.handOffset.length!==2||!f.handOffset.every(Number.isFinite)))throw Error('Hand')
+ if(data.original!=null){
+  if(!allowOriginal)throw Error('Depth')
+  f.original=unpack(data.original,false)
+ }
  return f
 }
 export function matches(saved,file){

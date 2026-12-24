@@ -62,7 +62,7 @@ self.addEventListener('message',event=>{
  event.waitUntil((async()=>{
   const keys=new Set((await (await caches.open(cacheName)).keys()).map(req=>req.url))
   if(!keys.has(shell)||[...files.keys()].some(k=>!keys.has(k)))await prepare()
-  event.source.postMessage({app:'rowform',state:'ready'})
+  event.source?.postMessage({app:'rowform',state:'ready'})
  })())
 })
 self.addEventListener('fetch',event=>{
